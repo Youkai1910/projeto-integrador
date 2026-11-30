@@ -42,6 +42,21 @@ administrador ou editor no banco. Sem essa configuração, as rotas administrati
 ficam indisponíveis. Usuários podem excluir a própria conta em **Minha conta**,
 confirmando a senha atual; isso também remove as anotações e favoritos vinculados.
 
+## Recuperação de senha
+
+O cadastro solicita duas perguntas e respostas próprias para permitir a redefinição
+local da senha, sem serviço de envio de e-mail. As respostas são armazenadas como
+hashes; mesmo assim, perguntas de segurança são uma forma fraca de autenticação.
+Não use respostas públicas, compartilhadas ou fáceis de adivinhar. A recuperação
+também exige o e-mail e o nome cadastrados.
+
+Contas criadas antes desse recurso (inclusive contas adicionadas pela administração)
+precisam configurar as perguntas após o próximo login. O script
+`database/dumps/tabelas_usuarios_anotacoes.sql` cria a tabela necessária e pode ser
+executado novamente no banco existente. Em uma instalação Docker já inicializada,
+os arquivos de `database/init/` não são reexecutados automaticamente; importe o
+script de `database/dumps/` no banco existente.
+
 ## E-mail de contato
 
 O formulário de contato envia mensagens pelo Formspree. Crie um formulário no

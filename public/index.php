@@ -14,6 +14,7 @@ use ProjetoIntegrador\Services\FavoritoBiblicoServico;
 use ProjetoIntegrador\Services\UsuarioServico;
 
 Seguranca::iniciarSessao();
+Seguranca::redirecionarSeRecuperacaoPendente();
 $mensagemFavoritoBiblico = $_SESSION['favorito_biblico_flash'] ?? '';
 unset($_SESSION['favorito_biblico_flash']);
 

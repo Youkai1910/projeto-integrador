@@ -13,6 +13,7 @@ use ProjetoIntegrador\Helpers\LogServico;
 
 LogServico::configurar();
 Seguranca::iniciarSessao();
+Seguranca::redirecionarSeRecuperacaoPendente();
 
 function responderFavoritoErro(int $status, string $mensagem): void
 {

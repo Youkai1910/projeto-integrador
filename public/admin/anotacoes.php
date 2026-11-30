@@ -11,6 +11,7 @@ use ProjetoIntegrador\Services\FavoritoBiblicoServico;
 use ProjetoIntegrador\Helpers\Seguranca;
 
 Seguranca::iniciarSessao();
+Seguranca::redirecionarSeRecuperacaoPendente();
 
 $usuarioSessao = $_SESSION['usuario'] ?? null;
 $usuarioId = is_array($usuarioSessao)

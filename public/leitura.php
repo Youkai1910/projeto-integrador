@@ -13,6 +13,7 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 LogServico::configurar();
 Seguranca::iniciarSessao();
+Seguranca::redirecionarSeRecuperacaoPendente();
 
 $usuarioSessao = $_SESSION['usuario'] ?? null;
 $idUsuarioSessao = is_array($usuarioSessao)

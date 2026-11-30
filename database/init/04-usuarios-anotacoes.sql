@@ -11,6 +11,20 @@ CREATE TABLE IF NOT EXISTS usuarios (
     UNIQUE KEY uq_usuarios_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS recuperacao_conta (
+    usuario_id INT UNSIGNED NOT NULL,
+    pergunta_1 VARCHAR(255) NOT NULL,
+    resposta_1_hash VARCHAR(255) NOT NULL,
+    pergunta_2 VARCHAR(255) NOT NULL,
+    resposta_2_hash VARCHAR(255) NOT NULL,
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (usuario_id),
+    CONSTRAINT fk_recuperacao_conta_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS anotacoes (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     usuario_id INT UNSIGNED NOT NULL,
