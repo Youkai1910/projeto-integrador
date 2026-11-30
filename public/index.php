@@ -41,6 +41,8 @@ $testamentoId = null;
 $livroId = null;
 $capitulo = null;
 $testamentos = $biblia->listarTestamentos();
+$buscaAtiva = array_key_exists('q', $_GET)
+    || (array_key_exists('testamento', $_GET) && $_GET['testamento'] !== '');
 
 if (array_key_exists('q', $_GET)) {
     try {
@@ -50,7 +52,7 @@ if (array_key_exists('q', $_GET)) {
     }
 }
 
-if (array_key_exists('testamento', $_GET)) {
+if (array_key_exists('testamento', $_GET) && $_GET['testamento'] !== '') {
     $testamentoId = Validacoes::idPositivo($_GET['testamento']);
     if ($testamentoId === null) {
         $erros[] = 'Selecione um testamento válido.';
@@ -174,41 +176,43 @@ if ($estaLogado && $livroSelecionado !== null && $capitulo !== null) {
         <?php if (is_string($mensagemFavoritoBiblico) && $mensagemFavoritoBiblico !== ''): ?>
             <p class="favorito-biblico-mensagem" role="status"><?= Utils::escaparHtml($mensagemFavoritoBiblico) ?></p>
         <?php endif; ?>
-        <section class="principal row row-cols-1 justify-content-center g-3" aria-labelledby="titulo-leituras-destaque">
-            <h2 class="visually-hidden" id="titulo-leituras-destaque">Leituras em destaque</h2>
-            <div class="col">
-                <h3>LEITURA DIÁRIA</h3>
-                <a class="card-principal card-leitura" href="leitura.php?aleatoria=1">Ver uma leitura diária</a>
-            </div>
-            <div class="col">
-                <h3>NOVO TESTAMENTO</h3>
-                <a class="card-principal card-novo-testamento" href="leitura.php?testamento=2">Abrir o Novo Testamento</a>
-            </div>
-            <div class="col">
-                <h3>ANTIGO TESTAMENTO</h3>
-                <a class="card-principal card-antigo-testamento" href="leitura.php?testamento=1">Abrir o Antigo Testamento</a>
-            </div>
-        </section>
+        <?php if (!$buscaAtiva): ?>
+            <section class="principal row row-cols-1 justify-content-center g-3" aria-labelledby="titulo-leituras-destaque">
+                <h2 class="visually-hidden" id="titulo-leituras-destaque">Leituras em destaque</h2>
+                <div class="col">
+                    <h3>LEITURA DIÁRIA</h3>
+                    <a class="card-principal card-leitura" href="leitura.php?aleatoria=1">Ver uma leitura diária</a>
+                </div>
+                <div class="col">
+                    <h3>NOVO TESTAMENTO</h3>
+                    <a class="card-principal card-novo-testamento" href="leitura.php?testamento=2">Abrir o Novo Testamento</a>
+                </div>
+                <div class="col">
+                    <h3>ANTIGO TESTAMENTO</h3>
+                    <a class="card-principal card-antigo-testamento" href="leitura.php?testamento=1">Abrir o Antigo Testamento</a>
+                </div>
+            </section>
 
-        <section class="inferior row row-cols-1 row-cols-sm-2 justify-content-center g-3" aria-labelledby="titulo-outras-leituras">
-            <h2 class="visually-hidden" id="titulo-outras-leituras">Outras leituras</h2>
-            <div class="col">
-                <h3>SALMOS</h3>
-                <a class="card-inferior card-salmos" href="leitura.php?livro=21">Abrir o livro de Salmos</a>
-            </div>
-            <div class="col">
-                <h3>VERSÍCULOS</h3>
-                <a class="card-inferior card-versiculos" href="leitura.php?aleatoria=1">Ler um versículo</a>
-            </div>
-            <div class="col">
-                <h3>EVANGELHO</h3>
-                <a class="card-inferior card-evangelho" href="leitura.php?testamento=2">Abrir os Evangelhos</a>
-            </div>
-            <div class="col">
-                <h3>AUTO AJUDA</h3>
-                <a class="card-inferior card-auto-ajuda" href="contato.php">Fale conosco</a>
-            </div>
-        </section>
+            <section class="inferior row row-cols-1 row-cols-sm-2 justify-content-center g-3" aria-labelledby="titulo-outras-leituras">
+                <h2 class="visually-hidden" id="titulo-outras-leituras">Outras leituras</h2>
+                <div class="col">
+                    <h3>SALMOS</h3>
+                    <a class="card-inferior card-salmos" href="leitura.php?livro=21">Abrir o livro de Salmos</a>
+                </div>
+                <div class="col">
+                    <h3>VERSÍCULOS</h3>
+                    <a class="card-inferior card-versiculos" href="leitura.php?aleatoria=1">Ler um versículo</a>
+                </div>
+                <div class="col">
+                    <h3>EVANGELHO</h3>
+                    <a class="card-inferior card-evangelho" href="leitura.php?testamento=2">Abrir os Evangelhos</a>
+                </div>
+                <div class="col">
+                    <h3>AUTO AJUDA</h3>
+                    <a class="card-inferior card-auto-ajuda" href="contato.php">Fale conosco</a>
+                </div>
+            </section>
+        <?php endif; ?>
 
         <section class="livros-biblia">
             <h2>Livros da Bíblia</h2>
@@ -217,16 +221,16 @@ if ($estaLogado && $livroSelecionado !== null && $capitulo !== null) {
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#lista-livros-collapse"
-                aria-expanded="false"
+                aria-expanded="<?= $buscaAtiva ? 'true' : 'false' ?>"
                 aria-controls="lista-livros-collapse"
-                aria-label="Abrir ou fechar a lista de livros da Bíblia"
+                aria-label="<?= $buscaAtiva ? 'Fechar' : 'Abrir' ?> a lista de livros da Bíblia"
             >
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                <span>Ver livros da Bíblia</span>
+                <span><?= $buscaAtiva ? 'Ocultar' : 'Ver' ?> livros da Bíblia</span>
             </button>
             <form class="biblia-filtros" action="index.php" method="GET">
                 <label for="busca-livro">Buscar livro</label>
-                <input id="busca-livro" type="search" name="q" maxlength="200" value="<?= Utils::escaparHtml($termo) ?>">
+                <input id="busca-livro" type="search" name="q" maxlength="200" value="<?= Utils::escaparHtml($termo) ?>" <?= $buscaAtiva ? 'autofocus' : '' ?>>
                 <label for="filtro-testamento">Testamento</label>
                 <select id="filtro-testamento" name="testamento">
                     <option value="">Todos</option>
@@ -251,7 +255,7 @@ if ($estaLogado && $livroSelecionado !== null && $capitulo !== null) {
                 <p>Nenhum livro corresponde à busca.</p>
             <?php endif; ?>
 
-            <div class="collapse" id="lista-livros-collapse">
+            <div class="collapse<?= $buscaAtiva ? ' show' : '' ?>" id="lista-livros-collapse">
                 <?php foreach ($testamentos as $testamento): ?>
                     <?php
                     $livrosDoTestamento = array_filter($livros, function ($livro) use ($testamento) {
