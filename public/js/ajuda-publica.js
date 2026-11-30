@@ -10,12 +10,24 @@ document.querySelectorAll('.ajuda-interativa').forEach((ajuda) => {
         return;
     }
 
-    fechar.addEventListener('click', () => {
+    const fecharAjuda = (devolverFoco = false) => {
         window.clearTimeout(temporizador);
         temporizador = null;
         detalhes.open = false;
         ajuda.classList.add('ajuda-fechada');
-        gatilho.focus();
+        if (devolverFoco) {
+            gatilho.focus();
+        }
+    };
+
+    fechar.addEventListener('click', () => {
+        fecharAjuda(true);
+    });
+
+    document.addEventListener('click', (evento) => {
+        if (evento.target instanceof Node && !ajuda.contains(evento.target) && detalhes.open) {
+            fecharAjuda();
+        }
     });
 
     ajuda.addEventListener('mouseenter', () => {
@@ -31,9 +43,7 @@ document.querySelectorAll('.ajuda-interativa').forEach((ajuda) => {
             ajuda.classList.remove('ajuda-fechada');
             window.clearTimeout(temporizador);
             temporizador = window.setTimeout(() => {
-                detalhes.open = false;
-                ajuda.classList.add('ajuda-fechada');
-                temporizador = null;
+                fecharAjuda();
             }, DURACAO_AJUDA_MS);
         } else {
             window.clearTimeout(temporizador);
