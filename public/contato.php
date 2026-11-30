@@ -59,8 +59,10 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
         <a class="voltar" href="index.php">← Voltar ao Portal Bíblico</a>
         <h1>Fale conosco</h1>
         <div class="nota-ajuda">
-            <details class="ajuda-interativa">
-                <summary class="ajuda-botao" aria-label="Ajuda para enviar uma mensagem" aria-describedby="ajuda-contato">?</summary>
+            <div class="ajuda-interativa">
+                <details>
+                    <summary class="ajuda-botao" aria-label="Ajuda para enviar uma mensagem" aria-describedby="ajuda-contato">?</summary>
+                </details>
                 <span class="ajuda-balao">
                     <button class="ajuda-fechar" type="button" aria-label="Fechar ajuda">×</button>
                     <span id="ajuda-contato">
@@ -69,7 +71,7 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
                         Não inclua senhas ou dados bancários.
                     </span>
                 </span>
-            </details>
+            </div>
             <span>Envie uma mensagem para a equipe do Portal Bíblico.</span>
         </div>
         <?php if ($mensagemFlash !== ''): ?>

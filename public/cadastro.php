@@ -94,8 +94,10 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
             <label>E-mail<input type="email" name="email" maxlength="254" autocomplete="email" required></label>
             <label>Senha (mínimo 8 caracteres)<input type="password" name="senha" minlength="8" maxlength="4096" autocomplete="new-password" required></label>
             <div class="nota nota-ajuda">
-                <details class="ajuda-interativa">
-                    <summary class="ajuda-botao" aria-label="Ajuda sobre perguntas de segurança" aria-describedby="ajuda-perguntas-seguranca">?</summary>
+                <div class="ajuda-interativa">
+                    <details>
+                        <summary class="ajuda-botao" aria-label="Ajuda sobre perguntas de segurança" aria-describedby="ajuda-perguntas-seguranca">?</summary>
+                    </details>
                     <span class="ajuda-balao">
                         <button class="ajuda-fechar" type="button" aria-label="Fechar ajuda">×</button>
                         <span id="ajuda-perguntas-seguranca">
@@ -104,7 +106,7 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
                             Na recuperação, maiúsculas e espaços extras não fazem diferença. Evite respostas fáceis de descobrir.
                         </span>
                     </span>
-                </details>
+                </div>
                 <span>Crie duas perguntas e respostas para recuperar sua senha. Evite informações públicas ou fáceis de adivinhar.</span>
             </div>
             <label>Pergunta de segurança 1<input type="text" name="pergunta_1" maxlength="255" required></label>

@@ -28,17 +28,16 @@ h1 { margin: 26px 0 8px; color: #173653; font-size: clamp(1.7rem, 5vw, 2.2rem); 
 .contato-info a { color: #24476b; font-weight: 650; }
 .nota-ajuda { display: flex; align-items: flex-start; gap: 8px; color: #587596; line-height: 1.55; }
 .ajuda-interativa { position: relative; display: inline-flex; flex: 0 0 auto; margin-top: 2px; }
-.ajuda-interativa > summary { list-style: none; }
-.ajuda-interativa > summary::-webkit-details-marker { display: none; }
+.ajuda-interativa details { margin: 0; }
+.ajuda-interativa details > summary { list-style: none; }
+.ajuda-interativa details > summary::-webkit-details-marker { display: none; }
 .ajuda-interativa .ajuda-botao { display: inline-grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 1px solid #24476b; border-radius: 50%; background: #fff; color: #24476b; font-size: .82rem; font-weight: 750; line-height: 1; cursor: help; }
 .ajuda-interativa .ajuda-botao:hover, .ajuda-interativa .ajuda-botao:focus-visible { background: #e7eff7; color: #173653; }
 .ajuda-botao:focus-visible { outline: 3px solid rgba(36, 71, 107, .3); outline-offset: 2px; }
 .ajuda-balao { position: absolute; z-index: 2; top: calc(100% + 10px); left: 0; display: none; width: min(300px, calc(100vw - 48px)); padding: 32px 14px 12px; border: 2px solid #24476b; border-radius: 14px 14px 14px 4px; background: #fff8df; box-shadow: 0 8px 20px rgba(23, 54, 83, .2); color: #26384a; font-size: .9rem; font-weight: 400; line-height: 1.55; }
 .ajuda-balao::before { position: absolute; top: -9px; left: 8px; width: 14px; height: 14px; border-top: 2px solid #24476b; border-left: 2px solid #24476b; background: #fff8df; content: ""; transform: rotate(45deg); }
-.ajuda-interativa[open] .ajuda-balao { display: block; }
-@media (hover: hover) {
-    .ajuda-interativa:not(.ajuda-fechada):hover .ajuda-balao { display: block; }
-}
+.ajuda-interativa details[open] + .ajuda-balao { display: block; }
+.ajuda-interativa:not(.ajuda-fechada):hover .ajuda-balao { display: block; }
 .ajuda-balao .ajuda-fechar { position: absolute; top: 5px; right: 6px; display: grid; width: 25px; height: 25px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #24476b; font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; }
 .ajuda-balao .ajuda-fechar:hover, .ajuda-balao .ajuda-fechar:focus-visible { background: #e7eff7; color: #173653; }
 .form-publico .ajuda-balao .ajuda-fechar { justify-self: auto; padding: 0; border: 0; background: transparent; color: #24476b; }
