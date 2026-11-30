@@ -93,7 +93,20 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
             <label>Nome completo<input type="text" name="nome" maxlength="150" autocomplete="name" required></label>
             <label>E-mail<input type="email" name="email" maxlength="254" autocomplete="email" required></label>
             <label>Senha (mínimo 8 caracteres)<input type="password" name="senha" minlength="8" maxlength="4096" autocomplete="new-password" required></label>
-            <p class="nota">Crie duas perguntas e respostas para recuperar sua senha. Evite informações públicas ou fáceis de adivinhar.</p>
+            <div class="nota nota-ajuda">
+                <details class="ajuda-interativa">
+                    <summary class="ajuda-botao" aria-label="Ajuda sobre perguntas de segurança" aria-describedby="ajuda-perguntas-seguranca">?</summary>
+                    <span class="ajuda-balao">
+                        <button class="ajuda-fechar" type="button" aria-label="Fechar ajuda">×</button>
+                        <span id="ajuda-perguntas-seguranca">
+                            Escolha duas perguntas diferentes cuja resposta só você conheça.
+                            <br><strong>Exemplo:</strong> “Qual era o nome do meu primeiro animal?” — “Luna”.
+                            Na recuperação, maiúsculas e espaços extras não fazem diferença. Evite respostas fáceis de descobrir.
+                        </span>
+                    </span>
+                </details>
+                <span>Crie duas perguntas e respostas para recuperar sua senha. Evite informações públicas ou fáceis de adivinhar.</span>
+            </div>
             <label>Pergunta de segurança 1<input type="text" name="pergunta_1" maxlength="255" required></label>
             <label>Resposta 1<input type="text" name="resposta_1" maxlength="255" autocomplete="off" required></label>
             <label>Pergunta de segurança 2<input type="text" name="pergunta_2" maxlength="255" required></label>
@@ -103,5 +116,6 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
         <p class="nota">Já possui uma conta? <a href="login.php">Entrar</a>.</p>
         <p class="nota">Novas contas são contas de usuário padrão.</p>
     </main>
+    <script src="js/ajuda-publica.js" defer></script>
 </body>
 </html>
