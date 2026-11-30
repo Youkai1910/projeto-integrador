@@ -12,6 +12,7 @@ use ProjetoIntegrador\Helpers\LogServico;
 
 LogServico::configurar();
 Seguranca::iniciarSessao();
+Seguranca::redirecionarSeRecuperacaoPendente();
 
 $usuarioSessao = $_SESSION['usuario'] ?? null;
 $usuarioId = is_array($usuarioSessao)

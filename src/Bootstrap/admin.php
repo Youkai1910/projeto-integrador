@@ -12,6 +12,7 @@ use ProjetoIntegrador\Helpers\LogServico;
 
 LogServico::configurar();
 Seguranca::iniciarSessao();
+Seguranca::redirecionarSeRecuperacaoPendente();
 
 $idAdministradorConfigurado = Env::obter('ADMIN_USER_ID');
 if ($idAdministradorConfigurado === null) {

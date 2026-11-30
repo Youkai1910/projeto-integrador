@@ -32,6 +32,23 @@ final class Seguranca
         session_start();
     }
 
+    public static function redirecionarSeRecuperacaoPendente(): void
+    {
+        if (($_SESSION['recuperacao_pendente'] ?? false) !== true) {
+            return;
+        }
+
+        $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $pagina = basename($script);
+        if (in_array($pagina, ['configurar-recuperacao.php', 'logout.php'], true)) {
+            return;
+        }
+
+        $prefixo = strpos($script, '/admin/') !== false ? '../' : '';
+        header('Location: ' . $prefixo . 'configurar-recuperacao.php', true, 303);
+        exit;
+    }
+
     public static function obterTokenCsrf(): string
     {
         if (!isset($_SESSION['usuarios_csrf']) || !is_string($_SESSION['usuarios_csrf'])) {

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use ProjetoIntegrador\Database\ConexaoBD;
 use ProjetoIntegrador\Helpers\Seguranca;
+use ProjetoIntegrador\Services\RecuperacaoSenhaServico;
 use ProjetoIntegrador\Services\UsuarioServico;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -15,21 +16,44 @@ Seguranca::iniciarSessao();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cadastroRealizado = false;
+    $conexao = null;
     try {
         Seguranca::validarTokenCsrf($_POST['csrf_token'] ?? null);
         $nome = $_POST['nome'] ?? '';
         $email = $_POST['email'] ?? '';
         $senha = $_POST['senha'] ?? '';
-        if (!is_string($nome) || !is_string($email) || !is_string($senha)) {
+        $pergunta1 = $_POST['pergunta_1'] ?? '';
+        $resposta1 = $_POST['resposta_1'] ?? '';
+        $pergunta2 = $_POST['pergunta_2'] ?? '';
+        $resposta2 = $_POST['resposta_2'] ?? '';
+        if (!is_string($nome) || !is_string($email) || !is_string($senha)
+            || !is_string($pergunta1) || !is_string($resposta1)
+            || !is_string($pergunta2) || !is_string($resposta2)) {
             throw new \DomainException('Confira os dados informados e tente novamente.');
         }
 
-        $servico = new UsuarioServico(ConexaoBD::getConexao());
-        $servico->inserir($nome, $email, $senha);
+        $conexao = ConexaoBD::getConexao();
+        $conexao->beginTransaction();
+        $servico = new UsuarioServico($conexao);
+        $usuarioId = $servico->inserir($nome, $email, $senha);
+        (new RecuperacaoSenhaServico($conexao))->configurar(
+            $usuarioId,
+            $pergunta1,
+            $resposta1,
+            $pergunta2,
+            $resposta2
+        );
+        $conexao->commit();
         $cadastroRealizado = true;
     } catch (\DomainException $e) {
+        if ($conexao instanceof \PDO && $conexao->inTransaction()) {
+            $conexao->rollBack();
+        }
         $_SESSION['cadastro_flash'] = ['mensagem' => $e->getMessage(), 'tipo' => 'erro'];
     } catch (\Throwable $e) {
+        if ($conexao instanceof \PDO && $conexao->inTransaction()) {
+            $conexao->rollBack();
+        }
         error_log($e->getMessage());
         $_SESSION['cadastro_flash'] = ['mensagem' => 'Não foi possível concluir o cadastro. Confira a conexão e tente novamente.', 'tipo' => 'erro'];
     }
@@ -69,6 +93,11 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
             <label>Nome completo<input type="text" name="nome" maxlength="150" autocomplete="name" required></label>
             <label>E-mail<input type="email" name="email" maxlength="254" autocomplete="email" required></label>
             <label>Senha (mínimo 8 caracteres)<input type="password" name="senha" minlength="8" maxlength="4096" autocomplete="new-password" required></label>
+            <p class="nota">Crie duas perguntas e respostas para recuperar sua senha. Evite informações públicas ou fáceis de adivinhar.</p>
+            <label>Pergunta de segurança 1<input type="text" name="pergunta_1" maxlength="255" required></label>
+            <label>Resposta 1<input type="text" name="resposta_1" maxlength="255" autocomplete="off" required></label>
+            <label>Pergunta de segurança 2<input type="text" name="pergunta_2" maxlength="255" required></label>
+            <label>Resposta 2<input type="text" name="resposta_2" maxlength="255" autocomplete="off" required></label>
             <button type="submit">Criar conta</button>
         </form>
         <p class="nota">Já possui uma conta? <a href="login.php">Entrar</a>.</p>

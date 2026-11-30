@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use ProjetoIntegrador\Database\ConexaoBD;
 use ProjetoIntegrador\Helpers\Seguranca;
+use ProjetoIntegrador\Services\RecuperacaoSenhaServico;
 use ProjetoIntegrador\Services\UsuarioServico;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -11,6 +12,7 @@ use ProjetoIntegrador\Helpers\LogServico;
 
 LogServico::configurar();
 Seguranca::iniciarSessao();
+Seguranca::redirecionarSeRecuperacaoPendente();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
@@ -21,7 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new DomainException('E-mail ou senha inválidos.');
         }
 
-        $servico = new UsuarioServico(ConexaoBD::getConexao());
+        $conexao = ConexaoBD::getConexao();
+        $servico = new UsuarioServico($conexao);
         $usuario = $servico->autenticar($email, $senha);
         if ($usuario === null || $usuario->obterId() === null) {
             throw new DomainException('E-mail ou senha inválidos.');
@@ -32,8 +35,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'id' => $usuario->obterId(),
             'nome' => $usuario->obterNome(),
         ];
+        $recuperacao = new RecuperacaoSenhaServico($conexao);
+        $_SESSION['recuperacao_pendente'] = !$recuperacao->possuiPerguntas((int) $usuario->obterId());
         unset($_SESSION['usuarios_csrf']);
         Seguranca::obterTokenCsrf();
+
+        if ($_SESSION['recuperacao_pendente']) {
+            header('Location: configurar-recuperacao.php', true, 303);
+            exit;
+        }
 
         header('Location: index.php', true, 303);
         exit;
@@ -78,6 +88,7 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
             <label>Senha<input type="password" name="senha" maxlength="4096" autocomplete="current-password" required></label>
             <button type="submit">Entrar</button>
         </form>
+        <p class="nota"><a href="recuperar-senha.php">Esqueci minha senha</a></p>
         <p class="nota">Ainda não tem uma conta? <a href="cadastro.php">Cadastre-se</a>.</p>
     </main>
 </body>
