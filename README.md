@@ -10,6 +10,20 @@
 - `vendor/` e `composer.json` ficam na raiz do projeto, fora do document root.
 - `logs/` e `database/` também ficam fora do document root.
 
+## Complemento bíblico opcional
+
+O arquivo `database/dumps/biblia_versiculos_lacunas_biblialivre.sql` é um
+complemento incremental baseado na versão `biblialivrecorrecao1.json` da Bíblia
+Livre. Ele acrescenta somente coordenadas de livro/capítulo/versículo que ainda
+não existam na tabela `verses`; não substitui textos existentes e pode ser
+executado novamente sem repetir coordenadas já inseridas.
+
+Importe-o somente depois da carga bíblica base. O arquivo
+`database/dumps/biblia_versiculos.sql.sql` trunca `verses`; importá-lo novamente
+depois do complemento removerá os dados acrescentados. Como a fonte é outra
+tradução, o resultado pode misturar traduções, inclusive no mesmo capítulo. O
+complemento cobre os 66 livros comuns e não acrescenta os livros deuterocanônicos.
+
 ## Desenvolvimento local
 
 Na raiz do projeto, instale as dependências:
