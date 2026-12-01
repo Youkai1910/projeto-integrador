@@ -381,12 +381,41 @@ function escaparLeitura(string $valor): string
         var botaoContinuar = document.getElementById('continuar-leitura');
         var botaoParar = document.getElementById('parar-leitura');
         var status = document.getElementById('status-leitura-audio');
-        var textos = Array.prototype.map.call(
-            document.querySelectorAll('#texto .lista-versiculos li p'),
-            function (paragrafo) {
-                return paragrafo.textContent.trim();
+        var versiculos = Array.prototype.map.call(
+            document.querySelectorAll('#texto .lista-versiculos li'),
+            function (elemento) {
+                var paragrafo = elemento.querySelector('p');
+                var copia = paragrafo ? paragrafo.cloneNode(true) : null;
+                var botoes = copia ? copia.querySelectorAll('button') : [];
+
+                for (var indiceBotao = 0; indiceBotao < botoes.length; indiceBotao += 1) {
+                    botoes[indiceBotao].parentNode.removeChild(botoes[indiceBotao]);
+                }
+
+                return {
+                    elemento: elemento,
+                    texto: copia ? copia.textContent.trim() : ''
+                };
             }
-        ).filter(Boolean);
+        ).filter(function (versiculo) {
+            return versiculo.texto !== '';
+        });
+
+        if (versiculos.length === 0) {
+            botaoOuvir.disabled = true;
+            status.textContent = 'Não há texto disponível para a leitura em voz alta.';
+            return;
+        }
+
+        var textoCompleto = '';
+        versiculos.forEach(function (versiculo, indice) {
+            if (indice > 0) {
+                textoCompleto += '\n';
+            }
+            versiculo.inicioTexto = textoCompleto.length;
+            textoCompleto += versiculo.texto;
+            versiculo.fimTexto = textoCompleto.length;
+        });
 
         if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
             botaoOuvir.disabled = true;
@@ -395,10 +424,10 @@ function escaparLeitura(string $valor): string
         }
 
         var sintetizador = window.speechSynthesis;
-        var indiceVersiculo = 0;
         var sessao = 0;
         var leituraAtiva = false;
         var leituraPausada = false;
+        var versiculoEmLeitura = null;
 
         function atualizarControles() {
             botaoOuvir.disabled = leituraAtiva;
@@ -407,38 +436,80 @@ function escaparLeitura(string $valor): string
             botaoParar.disabled = !leituraAtiva;
         }
 
-        function falarProximoVersiculo(sessaoAtual) {
-            if (sessaoAtual !== sessao || !leituraAtiva) {
-                return;
+        function limparDestaque() {
+            if (versiculoEmLeitura !== null) {
+                versiculoEmLeitura.classList.remove('versiculo-audio-atual');
+                versiculoEmLeitura = null;
             }
+        }
 
-            if (indiceVersiculo >= textos.length) {
-                leituraAtiva = false;
-                leituraPausada = false;
-                atualizarControles();
-                status.textContent = 'Leitura concluída.';
-                return;
+        function destacarVersiculo(indice) {
+            limparDestaque();
+            versiculoEmLeitura = versiculos[indice].elemento;
+            versiculoEmLeitura.classList.add('versiculo-audio-atual');
+
+            var posicao = versiculoEmLeitura.getBoundingClientRect();
+            if (posicao.top < 0 || posicao.bottom > window.innerHeight) {
+                versiculoEmLeitura.scrollIntoView(false);
             }
+        }
 
-            var fala = new SpeechSynthesisUtterance(textos[indiceVersiculo]);
+        function configurarVoz(fala) {
             fala.lang = 'pt-BR';
-            var vozPortugues = sintetizador.getVoices().find(function (voz) {
-                return voz.lang.toLowerCase() === 'pt-br';
-            }) || sintetizador.getVoices().find(function (voz) {
-                return voz.lang.toLowerCase().indexOf('pt-') === 0;
-            });
+            var vozes = typeof sintetizador.getVoices === 'function' ? sintetizador.getVoices() : [];
+            var vozPortugues = null;
+
+            for (var i = 0; i < vozes.length; i += 1) {
+                if ((vozes[i].lang || '').toLowerCase().replace('_', '-') === 'pt-br') {
+                    vozPortugues = vozes[i];
+                    break;
+                }
+            }
+
+            if (vozPortugues === null) {
+                for (var j = 0; j < vozes.length; j += 1) {
+                    if ((vozes[j].lang || '').toLowerCase().indexOf('pt-') === 0) {
+                        vozPortugues = vozes[j];
+                        break;
+                    }
+                }
+            }
 
             if (vozPortugues) {
                 fala.voice = vozPortugues;
             }
+        }
+
+        function falarCapitulo(sessaoAtual) {
+            var fala = new window.SpeechSynthesisUtterance(textoCompleto);
+            configurarVoz(fala);
+            destacarVersiculo(0);
+
+            fala.onboundary = function (evento) {
+                if (sessaoAtual !== sessao || !leituraAtiva || typeof evento.charIndex !== 'number') {
+                    return;
+                }
+
+                for (var indice = 0; indice < versiculos.length; indice += 1) {
+                    if (evento.charIndex >= versiculos[indice].inicioTexto && evento.charIndex < versiculos[indice].fimTexto) {
+                        if (versiculoEmLeitura !== versiculos[indice].elemento) {
+                            destacarVersiculo(indice);
+                        }
+                        return;
+                    }
+                }
+            };
 
             fala.onend = function () {
                 if (sessaoAtual !== sessao || !leituraAtiva) {
                     return;
                 }
 
-                indiceVersiculo += 1;
-                falarProximoVersiculo(sessaoAtual);
+                limparDestaque();
+                leituraAtiva = false;
+                leituraPausada = false;
+                atualizarControles();
+                status.textContent = 'Leitura concluída.';
             };
 
             fala.onerror = function () {
@@ -450,6 +521,7 @@ function escaparLeitura(string $valor): string
                 leituraAtiva = false;
                 leituraPausada = false;
                 sintetizador.cancel();
+                limparDestaque();
                 atualizarControles();
                 status.textContent = 'Não foi possível reproduzir a leitura em voz alta.';
             };
@@ -459,13 +531,15 @@ function escaparLeitura(string $valor): string
 
         botaoOuvir.addEventListener('click', function () {
             sessao += 1;
-            sintetizador.cancel();
-            indiceVersiculo = 0;
             leituraAtiva = true;
             leituraPausada = false;
+            limparDestaque();
+            if (sintetizador.paused) {
+                sintetizador.resume();
+            }
             atualizarControles();
             status.textContent = 'Leitura em voz alta iniciada.';
-            falarProximoVersiculo(sessao);
+            falarCapitulo(sessao);
         });
 
         botaoPausar.addEventListener('click', function () {
@@ -495,7 +569,7 @@ function escaparLeitura(string $valor): string
             leituraAtiva = false;
             leituraPausada = false;
             sintetizador.cancel();
-            indiceVersiculo = 0;
+            limparDestaque();
             atualizarControles();
             status.textContent = 'Leitura interrompida.';
         });
@@ -503,6 +577,7 @@ function escaparLeitura(string $valor): string
         window.addEventListener('pagehide', function () {
             sessao += 1;
             sintetizador.cancel();
+            limparDestaque();
         });
     }());
 </script>
