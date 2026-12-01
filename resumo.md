@@ -1,6 +1,6 @@
 # Resumo da branch `biblia_alexandre`
 
-Atualizado em 30/11/2026.
+Atualizado em 01/12/2026.
 
 ## Estrutura atual
 
@@ -117,3 +117,39 @@ rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
   no dispositivo do usuário.
 - A consulta ao banco confirmou zero ocorrências restantes de
   `etersrcnte`, `Eu llhes dou` e `Ela disse a mulher`.
+
+## Atualizações realizadas em 01/12/2026
+
+- Cadastro e login passaram a remover espaços nas extremidades e normalizar o
+  e-mail para minúsculas antes de validar, salvar ou autenticar.
+- A conexão ao banco local funcionava, mas faltava a tabela
+  `recuperacao_conta`, necessária ao cadastro. A tabela foi criada no banco
+  configurado sem apagar dados; os scripts SQL do projeto já contêm seu esquema.
+- Na leitura bíblica, clicar em um versículo inicia a narração a partir dele e
+  continua pelos versículos restantes e capítulos. O botão “Ouvir capítulo”,
+  o destaque e os controles de áudio existentes foram preservados.
+- Foi adicionado acesso direto a “Favoritos bíblicos”. A tela dedicada exibe
+  apenas capítulos e versículos salvos; a página de anotações mantém o link e
+  os favoritos das próprias anotações.
+
+## Comandos e verificações em 01/12/2026
+
+```powershell
+php -S 127.0.0.1:8011 -t public
+php -l src\Services\UsuarioServico.php
+php -l public\leitura.php
+php -l public\admin\anotacoes.php
+php -l public\conta.php
+php -l public\index.php
+php -l public\favorito-biblico.php
+git diff --check
+```
+
+- A página de leitura respondeu com HTTP 200. Testes no navegador confirmaram
+  o início da leitura no versículo clicado, o início pelo primeiro versículo
+  usando “Ouvir capítulo” e o avanço automático de capítulo.
+- Testes de renderização confirmaram que a tela de anotações não lista
+  favoritos bíblicos e que a visualização dedicada não exibe o formulário nem
+  a lista de anotações.
+- O fluxo de cadastro e recuperação foi testado em uma transação revertida;
+  os dados de teste não permaneceram no banco. O servidor foi encerrado ao fim.

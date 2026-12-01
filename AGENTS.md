@@ -221,3 +221,27 @@ Os dumps bíblicos não removem o banco inteiro. Confirme o banco selecionado an
 
 O cadastro público cria somente usuários comuns. O acesso administrativo exige
 perfil `admin` ou correspondência com `ADMIN_USER_ID`, verificada no servidor.
+
+## Orientações e verificações em 01/12/2026
+
+- Cadastro e login normalizam e-mails com `strtolower(trim($email))` no
+  `UsuarioServico`; mantenha a mesma normalização nos dois fluxos.
+- O cadastro depende também da tabela `recuperacao_conta`. Se a conexão MySQL
+  funcionar mas o cadastro falhar, confira se a tabela existe e se o esquema
+  aplicado está atualizado. Os scripts SQL do projeto definem essa tabela.
+- Na leitura em voz alta, cada versículo inicia a narração a partir daquele
+  ponto. Preserve o botão para ouvir o capítulo inteiro, o destaque do versículo,
+  os controles e a sequência automática dos capítulos.
+- A rota `public/admin/anotacoes.php?ver=favoritos` exibe somente favoritos
+  bíblicos. A página normal de anotações mantém o link para essa lista e os
+  controles dos favoritos das anotações pessoais.
+- Em 01/12/2026, `php -l` passou para `src/Services/UsuarioServico.php`,
+  `public/leitura.php`, `public/admin/anotacoes.php`, `public/conta.php`,
+  `public/index.php` e `public/favorito-biblico.php`; `git diff --check` também
+  passou.
+- `leitura.php?livro=1&capitulo=1` respondeu com HTTP 200 no servidor
+  `php -S 127.0.0.1:8011 -t public`. Testes no navegador validaram a leitura a
+  partir de um versículo e a transição automática de capítulo. Testes de
+  renderização confirmaram a separação da página de favoritos.
+- O fluxo de cadastro e recuperação foi validado em uma transação revertida;
+  nenhum dado de teste permaneceu no banco. O servidor local foi encerrado.

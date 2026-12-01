@@ -129,3 +129,40 @@ WHERE text LIKE '%Eu llhes dou%';
 - O teste automatizado no Chrome verificou o enfileiramento e o avanço para o
   capítulo seguinte. A qualidade do áudio real ainda depende de teste no aparelho.
 - O servidor local foi encerrado ao concluir os testes.
+
+# Registro de solicitações e comandos — 01/12/2026
+
+## Solicitações atendidas
+
+- Diagnosticar a falha no cadastro: a conexão funcionava, mas faltava a tabela
+  `recuperacao_conta` no banco local. A tabela foi criada sem apagar dados; o
+  esquema já existia nos scripts SQL do projeto.
+- Normalizar e-mails para minúsculas no cadastro e no login, sem bloquear quem
+  digita letras maiúsculas.
+- Permitir iniciar a leitura em voz alta clicando no texto de um versículo,
+  mantendo os controles e a sequência automática dos capítulos.
+- Adicionar acesso direto aos favoritos bíblicos e uma visualização exclusiva.
+  A tela de anotações mantém os favoritos das anotações pessoais e um link para
+  a lista bíblica.
+
+## Comandos e verificações executados
+
+```powershell
+php -S 127.0.0.1:8011 -t public
+php -l src\Services\UsuarioServico.php
+php -l public\leitura.php
+php -l public\admin\anotacoes.php
+php -l public\conta.php
+php -l public\index.php
+php -l public\favorito-biblico.php
+git diff --check
+```
+
+- PHP CLI/PDO confirmou a conexão, criou a tabela `recuperacao_conta` ausente e
+  validou o cadastro e as perguntas de recuperação em uma transação revertida.
+- `Invoke-WebRequest` confirmou HTTP 200 na página de leitura local. Testes no
+  navegador validaram o início por versículo, o botão “Ouvir capítulo” e o
+  avanço automático.
+- Testes de renderização confirmaram que a tela de anotações mantém o link, mas
+  não lista favoritos bíblicos; a visualização dedicada não exibe anotações.
+  O servidor de teste foi encerrado ao final.
