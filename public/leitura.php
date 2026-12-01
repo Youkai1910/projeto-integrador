@@ -640,23 +640,30 @@ function escaparLeitura(string $valor): string
                 });
         }
 
-        function criarFala(texto, sessaoAtual, adicionarPausaInicial) {
-            var prefixoPausa = adicionarPausaInicial ? '\u2026 ' : '';
-            var fala = new window.SpeechSynthesisUtterance(prefixoPausa + texto);
+        function criarFala(texto, sessaoAtual, aquecerInicio) {
+            var fala = new window.SpeechSynthesisUtterance(texto);
             configurarVoz(fala);
+
+            fala.onstart = function () {
+                if (!aquecerInicio || sessaoAtual !== sessao || !leituraAtiva || leituraPausada) {
+                    return;
+                }
+
+                sintetizador.pause();
+                window.setTimeout(function () {
+                    if (sessaoAtual === sessao && leituraAtiva && !leituraPausada) {
+                        sintetizador.resume();
+                    }
+                }, 250);
+            };
 
             fala.onboundary = function (evento) {
                 if (sessaoAtual !== sessao || !leituraAtiva || typeof evento.charIndex !== 'number') {
                     return;
                 }
 
-                var indiceTexto = evento.charIndex - prefixoPausa.length;
-                if (indiceTexto < 0) {
-                    return;
-                }
-
                 for (var indice = 0; indice < versiculos.length; indice += 1) {
-                    if (indiceTexto >= versiculos[indice].inicioTexto && indiceTexto < versiculos[indice].fimTexto) {
+                    if (evento.charIndex >= versiculos[indice].inicioTexto && evento.charIndex < versiculos[indice].fimTexto) {
                         if (versiculoEmLeitura !== versiculos[indice].elemento) {
                             destacarVersiculo(indice);
                         }
