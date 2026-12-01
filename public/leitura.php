@@ -609,7 +609,7 @@ function escaparLeitura(string $valor): string
                         versiculo.fimTexto = textoProximo.length;
                     });
 
-                    var fala = criarFala(textoProximo, sessaoAtual);
+                    var fala = criarFala(textoProximo, sessaoAtual, true);
                     var leitura = {
                         url: url,
                         conteudo: novoConteudo,
@@ -640,8 +640,9 @@ function escaparLeitura(string $valor): string
                 });
         }
 
-        function criarFala(texto, sessaoAtual) {
-            var fala = new window.SpeechSynthesisUtterance(texto);
+        function criarFala(texto, sessaoAtual, adicionarPausaInicial) {
+            var prefixoPausa = adicionarPausaInicial ? '\u2026 ' : '';
+            var fala = new window.SpeechSynthesisUtterance(prefixoPausa + texto);
             configurarVoz(fala);
 
             fala.onboundary = function (evento) {
@@ -649,8 +650,13 @@ function escaparLeitura(string $valor): string
                     return;
                 }
 
+                var indiceTexto = evento.charIndex - prefixoPausa.length;
+                if (indiceTexto < 0) {
+                    return;
+                }
+
                 for (var indice = 0; indice < versiculos.length; indice += 1) {
-                    if (evento.charIndex >= versiculos[indice].inicioTexto && evento.charIndex < versiculos[indice].fimTexto) {
+                    if (indiceTexto >= versiculos[indice].inicioTexto && indiceTexto < versiculos[indice].fimTexto) {
                         if (versiculoEmLeitura !== versiculos[indice].elemento) {
                             destacarVersiculo(indice);
                         }
@@ -706,7 +712,7 @@ function escaparLeitura(string $valor): string
 
         function falarCapitulo(sessaoAtual) {
             destacarVersiculo(0);
-            sintetizador.speak(criarFala(textoCompleto, sessaoAtual));
+            sintetizador.speak(criarFala(textoCompleto, sessaoAtual, false));
             prepararProximaLeitura(sessaoAtual);
         }
 
