@@ -160,6 +160,7 @@ function escaparLeitura(string $valor): string
             <?php if ($estaLogado): ?>
                 <a href="conta.php"><i class="fa-solid fa-user"></i> MINHA CONTA</a>
                 <a href="admin/anotacoes.php"><i class="fa-solid fa-bookmark"></i> ANOTAÇÕES</a>
+                <a href="admin/anotacoes.php?ver=favoritos#favoritos-biblicos"><i class="fa-solid fa-star"></i> FAVORITOS BÍBLICOS</a>
             <?php endif; ?>
             <?php if (!$estaLogado): ?>
                 <a href="cadastro.php"><i class="fa-solid fa-user-plus"></i> ÁREA DE CADASTRO</a>

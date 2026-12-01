@@ -114,7 +114,8 @@ if (isset($_GET['status']) && is_string($_GET['status'])) {
     $mensagem = $mensagens[$_GET['status']] ?? '';
 }
 
-$anotacoes = $servico->listarDoUsuario($usuarioId);
+$somenteFavoritosBiblicos = isset($_GET['ver']) && $_GET['ver'] === 'favoritos';
+$anotacoes = $somenteFavoritosBiblicos ? [] : $servico->listarDoUsuario($usuarioId);
 $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
 ?>
 <!DOCTYPE html>
@@ -122,7 +123,7 @@ $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minhas anotações</title>
+    <title><?= $somenteFavoritosBiblicos ? 'Favoritos bíblicos' : 'Minhas anotações' ?></title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -130,7 +131,12 @@ $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
     <section class="admin-biblia-painel">
         <a href="../index.php">Voltar à página inicial</a>
         <a href="../conta.php">Minha conta</a>
-        <h1>Minhas anotações</h1>
+        <?php if ($somenteFavoritosBiblicos): ?>
+            <a href="anotacoes.php">Minhas anotações</a>
+        <?php else: ?>
+            <a href="anotacoes.php?ver=favoritos#favoritos-biblicos">Favoritos bíblicos</a>
+        <?php endif; ?>
+        <h1><?= $somenteFavoritosBiblicos ? 'Favoritos bíblicos' : 'Minhas anotações' ?></h1>
 
         <?php if ($mensagem !== ''): ?>
             <div role="status"><p><?= Utils::escaparHtml($mensagem) ?></p></div>
@@ -146,6 +152,7 @@ $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
             </div>
         <?php endif; ?>
 
+        <?php if (!$somenteFavoritosBiblicos): ?>
         <form class="anotacoes-criar" action="anotacoes.php" method="POST">
             <input type="hidden" name="csrf_token" value="<?= Utils::escaparHtml($tokenCsrf) ?>">
             <input type="hidden" name="acao" value="criar">
@@ -221,9 +228,10 @@ $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
             </section>
             <script src="../js/anotacoes.js" defer></script>
         <?php endif; ?>
+        <?php endif; ?>
 
-        <section class="favoritos-biblicos" aria-labelledby="titulo-favoritos-biblicos">
-            <h2 id="titulo-favoritos-biblicos">Favoritos bíblicos</h2>
+        <section class="favoritos-biblicos" id="favoritos-biblicos" tabindex="-1" aria-labelledby="titulo-favoritos-biblicos">
+            <h2 id="titulo-favoritos-biblicos"><?= $somenteFavoritosBiblicos ? 'Versículos e capítulos salvos' : 'Favoritos bíblicos' ?></h2>
             <?php if (!$favoritosBiblicos): ?>
                 <p class="anotacoes-vazio">Você ainda não salvou versículos ou capítulos favoritos.</p>
             <?php else: ?>
