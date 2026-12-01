@@ -609,7 +609,13 @@ function escaparLeitura(string $valor): string
                         versiculo.fimTexto = textoProximo.length;
                     });
 
-                    var fala = criarFala(textoProximo, sessaoAtual, true);
+                    var tituloCapitulo = novoConteudo.querySelector('.texto-capitulo-cabecalho h2');
+                    if (tituloCapitulo === null) {
+                        throw new Error('O título do próximo capítulo não foi encontrado.');
+                    }
+
+                    var prefixoFala = tituloCapitulo.textContent.trim() + '. ';
+                    var fala = criarFala(textoProximo, sessaoAtual, prefixoFala);
                     var leitura = {
                         url: url,
                         conteudo: novoConteudo,
@@ -640,30 +646,23 @@ function escaparLeitura(string $valor): string
                 });
         }
 
-        function criarFala(texto, sessaoAtual, aquecerInicio) {
-            var fala = new window.SpeechSynthesisUtterance(texto);
+        function criarFala(texto, sessaoAtual, prefixoFala) {
+            var prefixo = prefixoFala || '';
+            var fala = new window.SpeechSynthesisUtterance(prefixo + texto);
             configurarVoz(fala);
-
-            fala.onstart = function () {
-                if (!aquecerInicio || sessaoAtual !== sessao || !leituraAtiva || leituraPausada) {
-                    return;
-                }
-
-                sintetizador.pause();
-                window.setTimeout(function () {
-                    if (sessaoAtual === sessao && leituraAtiva && !leituraPausada) {
-                        sintetizador.resume();
-                    }
-                }, 250);
-            };
 
             fala.onboundary = function (evento) {
                 if (sessaoAtual !== sessao || !leituraAtiva || typeof evento.charIndex !== 'number') {
                     return;
                 }
 
+                var indiceTexto = evento.charIndex - prefixo.length;
+                if (indiceTexto < 0) {
+                    return;
+                }
+
                 for (var indice = 0; indice < versiculos.length; indice += 1) {
-                    if (evento.charIndex >= versiculos[indice].inicioTexto && evento.charIndex < versiculos[indice].fimTexto) {
+                    if (indiceTexto >= versiculos[indice].inicioTexto && indiceTexto < versiculos[indice].fimTexto) {
                         if (versiculoEmLeitura !== versiculos[indice].elemento) {
                             destacarVersiculo(indice);
                         }
@@ -719,7 +718,7 @@ function escaparLeitura(string $valor): string
 
         function falarCapitulo(sessaoAtual) {
             destacarVersiculo(0);
-            sintetizador.speak(criarFala(textoCompleto, sessaoAtual, false));
+            sintetizador.speak(criarFala(textoCompleto, sessaoAtual, ''));
             prepararProximaLeitura(sessaoAtual);
         }
 
