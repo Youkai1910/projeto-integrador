@@ -292,6 +292,7 @@ function escaparLeitura(string $valor): string
                         <button type="button" id="parar-leitura" disabled>Parar</button>
                         <p id="status-leitura-audio" class="leitura-audio-status" role="status" aria-live="polite"></p>
                     </div>
+                        <p class="leitura-audio-instrucao">Clique em um versículo para começar a ouvir a partir dele.</p>
                         <ol class="lista-versiculos">
                             <?php foreach ($versiculos as $versiculo): ?>
                                 <?php
@@ -302,7 +303,12 @@ function escaparLeitura(string $valor): string
                                 <li id="versiculo-<?= $numeroVersiculo ?>">
                                     <span class="numero-versiculo"><?= (int) $versiculo['verse'] ?></span>
                                     <p>
-                                        <?= escaparLeitura((string) $versiculo['text']) ?>
+                                        <button
+                                            class="texto-versiculo-audio"
+                                            type="button"
+                                            aria-label="Começar a ouvir a partir do versículo <?= $numeroVersiculo ?>"
+                                            title="Ouvir a partir deste versículo"
+                                        ><?= escaparLeitura((string) $versiculo['text']) ?></button>
                                         <?php if ($usuarioId !== null): ?>
                                             <button
                                                 class="botao-favorito-biblico"
@@ -394,7 +400,14 @@ function escaparLeitura(string $valor): string
                     var botoes = copia ? copia.querySelectorAll('button') : [];
 
                     for (var indiceBotao = 0; indiceBotao < botoes.length; indiceBotao += 1) {
-                        botoes[indiceBotao].parentNode.removeChild(botoes[indiceBotao]);
+                        if (botoes[indiceBotao].classList.contains('texto-versiculo-audio')) {
+                            botoes[indiceBotao].parentNode.replaceChild(
+                                document.createTextNode(botoes[indiceBotao].textContent),
+                                botoes[indiceBotao]
+                            );
+                        } else {
+                            botoes[indiceBotao].parentNode.removeChild(botoes[indiceBotao]);
+                        }
                     }
 
                     return {
@@ -646,8 +659,9 @@ function escaparLeitura(string $valor): string
                 });
         }
 
-        function criarFala(texto, sessaoAtual, prefixoFala) {
+        function criarFala(texto, sessaoAtual, prefixoFala, indiceTextoInicial) {
             var prefixo = prefixoFala || '';
+            var deslocamentoTexto = indiceTextoInicial || 0;
             var fala = new window.SpeechSynthesisUtterance(prefixo + texto);
             configurarVoz(fala);
 
@@ -656,7 +670,7 @@ function escaparLeitura(string $valor): string
                     return;
                 }
 
-                var indiceTexto = evento.charIndex - prefixo.length;
+                var indiceTexto = evento.charIndex - prefixo.length + deslocamentoTexto;
                 if (indiceTexto < 0) {
                     return;
                 }
@@ -716,26 +730,48 @@ function escaparLeitura(string $valor): string
             return fala;
         }
 
-        function falarCapitulo(sessaoAtual) {
-            destacarVersiculo(0);
-            sintetizador.speak(criarFala(textoCompleto, sessaoAtual, ''));
+        function falarCapitulo(sessaoAtual, indiceInicial) {
+            var primeiroVersiculo = versiculos[indiceInicial];
+            destacarVersiculo(indiceInicial);
+            sintetizador.speak(criarFala(
+                textoCompleto.slice(primeiroVersiculo.inicioTexto),
+                sessaoAtual,
+                '',
+                primeiroVersiculo.inicioTexto
+            ));
             prepararProximaLeitura(sessaoAtual);
+        }
+
+        function iniciarLeitura(indiceInicial) {
+            sessao += 1;
+            leituraAtiva = true;
+            leituraPausada = false;
+            proximaLeitura = null;
+            falaAtualTerminou = false;
+            limparDestaque();
+            if (sintetizador.paused) {
+                sintetizador.resume();
+            }
+            sintetizador.cancel();
+            atualizarControles();
+            atualizarStatus(indiceInicial === 0
+                ? 'Leitura em voz alta iniciada.'
+                : 'Leitura iniciada a partir do versículo ' + versiculos[indiceInicial].elemento.querySelector('.numero-versiculo').textContent + '.');
+            falarCapitulo(sessao, indiceInicial);
         }
 
         function configurarEventosCapitulo() {
             botaoOuvir.addEventListener('click', function () {
-                sessao += 1;
-                leituraAtiva = true;
-                leituraPausada = false;
-                proximaLeitura = null;
-                falaAtualTerminou = false;
-                limparDestaque();
-                if (sintetizador.paused) {
-                    sintetizador.resume();
+                iniciarLeitura(0);
+            });
+
+            versiculos.forEach(function (versiculo, indice) {
+                var botaoTexto = versiculo.elemento.querySelector('.texto-versiculo-audio');
+                if (botaoTexto !== null) {
+                    botaoTexto.addEventListener('click', function () {
+                        iniciarLeitura(indice);
+                    });
                 }
-                atualizarControles();
-                atualizarStatus('Leitura em voz alta iniciada.');
-                falarCapitulo(sessao);
             });
 
             botaoPausar.addEventListener('click', function () {
