@@ -34,6 +34,10 @@ ajustar `usuarios.tipo` para `usuario`, `editor` ou `admin`. Ele não cria conta
 Os arquivos em `database/init/` são cópias usadas na inicialização do MySQL pelo
 Docker; os scripts dessa pasta devem permanecer versionados.
 
+Ao corrigir textos bíblicos, confira a tradução em uma fonte confiável e mantenha
+sincronizados o banco local, o dump em `database/dumps/` e o script correspondente
+em `database/init/`. Evite alterar variantes de tradução sem confirmação na fonte.
+
 Armazene em `usuarios.senha` somente o hash gerado por `password_hash()` do PHP,
 nunca a senha em texto puro. Permissões administrativas também são verificadas
 no servidor; não confie somente no valor do banco ou na interface.
@@ -119,6 +123,44 @@ git diff --check
   local do bundle de certificados CA. Nunca desative a validação TLS.
 - A conexão MySQL, as tabelas necessárias, as páginas inicial/contato e o envio
   Formspree foram verificados; o segredo do banco permanece somente no `.env`.
+
+## Alterações e verificações em 30/11/2026
+
+- A busca da página inicial foi ajustada; dicas de ajuda foram adicionadas ao
+  cadastro e ao contato, incluindo interação por mouse e toque.
+- A leitura em voz alta prepara e enfileira o próximo capítulo antes do término
+  do atual, preservando o destaque do versículo e os controles existentes.
+- Corrigidos no banco local 86 registros com `etersrcnte`, além de `Eu llhes`
+  em João 10:28 e do acento em Gênesis 3:1. Gênesis 3:22 termina com
+  “eternamente”.
+- As correções foram replicadas em `database/dumps/biblia_versiculos.sql.sql` e
+  `database/init/03-biblia-versiculos.sql`. As passagens foram comparadas com a
+  Bíblia Ave Maria online.
+- O teste automatizado do Chrome verificou o enfileiramento da próxima fala e a
+  transição de capítulo; não substitui a confirmação auditiva em cada aparelho.
+- Comandos e verificações executados:
+
+```powershell
+php -S 127.0.0.1:8010 -t public
+php -l public\leitura.php
+git diff --check
+rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
+```
+
+- Atualizações no banco via PHP CLI/PDO:
+
+```sql
+UPDATE verses
+SET text = REPLACE(text, 'etersrcnte', 'eternamente')
+WHERE text LIKE '%etersrcnte%';
+
+UPDATE verses
+SET text = REPLACE(text, 'Eu llhes dou', 'Eu lhes dou')
+WHERE text LIKE '%Eu llhes dou%';
+```
+
+- O teste ao banco confirmou zero ocorrências restantes dos erros corrigidos;
+  o servidor local foi encerrado ao final.
 # Portal Bíblico
 
 Aplicação PHP integrada a MySQL para leitura bíblica, cadastro/login, anotações e área administrativa.

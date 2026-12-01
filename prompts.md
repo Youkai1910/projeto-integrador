@@ -85,3 +85,47 @@ git diff --check
 O PHP conectou ao banco `biblia_catolica`, as páginas inicial e de contato
 responderam com HTTP 200, e o envio pelo Formspree foi confirmado. Credenciais
 locais ficaram em `.env`, ignorado pelo Git, e não foram registradas aqui.
+
+# Registro de solicitações e comandos — 30/11/2026
+
+## Solicitações atendidas
+
+- Corrigir a pesquisa da página inicial e manter o foco na área de busca.
+- Adicionar dicas de ajuda acessíveis para cadastro e contato, funcionando com
+  mouse e toque e oferecendo fechamento manual, clique externo e temporizador.
+- Fazer a leitura em voz alta avançar automaticamente e enfileirar o próximo
+  capítulo antes do fim da fala atual, reduzindo cortes na transição do Chrome.
+- Corrigir erros de digitação encontrados nos textos bíblicos. A Bíblia Ave Maria
+  online foi usada para conferir Gênesis 3 e São João 10.
+- Corrigir 86 ocorrências de `etersrcnte` para `eternamente`, “Eu llhes” para
+  “Eu lhes” em João 10:28 e “disse a mulher” para “disse à mulher” em Gênesis
+  3:1. As alterações foram aplicadas ao banco local e aos arquivos SQL de dump
+  e inicialização.
+
+## Comandos executados e verificações
+
+```powershell
+php -S 127.0.0.1:8010 -t public
+php -l public\leitura.php
+git diff --check
+rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
+```
+
+Atualizações de texto executadas via PHP CLI/PDO, com a conexão local do `.env`:
+
+```sql
+UPDATE verses
+SET text = REPLACE(text, 'etersrcnte', 'eternamente')
+WHERE text LIKE '%etersrcnte%';
+
+UPDATE verses
+SET text = REPLACE(text, 'Eu llhes dou', 'Eu lhes dou')
+WHERE text LIKE '%Eu llhes dou%';
+```
+
+- O acento de Gênesis 3:1 foi enviado por parâmetro PDO usando `hex2bin('C3A0')`
+  para preservar UTF-8. A consulta final ao banco confirmou que os erros
+  corrigidos não permanecem.
+- O teste automatizado no Chrome verificou o enfileiramento e o avanço para o
+  capítulo seguinte. A qualidade do áudio real ainda depende de teste no aparelho.
+- O servidor local foi encerrado ao concluir os testes.

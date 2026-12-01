@@ -1,6 +1,6 @@
 # Resumo da branch `biblia_alexandre`
 
-Atualizado em 26/11/2026.
+Atualizado em 30/11/2026.
 
 ## Estrutura atual
 
@@ -19,7 +19,8 @@ Atualizado em 26/11/2026.
 - Anotações pessoais limitadas ao usuário autenticado.
 - Leitura bíblica pública por livro e capítulo, com leitura em voz alta opcional
   via `SpeechSynthesis` do navegador. Há controles para ouvir, pausar, continuar
-  e parar; o áudio não inicia automaticamente.
+  e parar; o áudio não inicia automaticamente. A leitura acompanha o versículo
+  atual e avança para o próximo capítulo ou livro quando termina.
 - Formulário público de contato enviado pelo Formspree, configurado pela
   variável `FORMSPREE_FORM_ID` no `.env`.
 - `LogServico` direciona registros PHP para `logs/erros.log`.
@@ -76,3 +77,43 @@ git diff --check
 - O link para pular ao conteúdo recebeu foco por teclado e moveu o foco para o
   elemento `<main>`.
 - A sintaxe PHP e `git diff --check` passaram.
+
+## Atualizações realizadas em 30/11/2026
+
+- A busca da página inicial foi ajustada para validar o testamento e focar os
+  resultados da pesquisa.
+- Foram adicionadas dicas de ajuda acessíveis no cadastro e no contato, com
+  suporte a mouse e toque, fechamento pelo botão, clique externo e temporizador.
+- A leitura em voz alta passou a preparar e enfileirar o próximo capítulo antes
+  do término do atual, atualizando o conteúdo e a URL durante a transição.
+  Também mantém o destaque creme no versículo em leitura.
+- Corrigidos no banco local 86 textos com `etersrcnte` para `eternamente`,
+  além de `llhes` para `lhes` em João 10:28 e o acento em “disse à mulher” em
+  Gênesis 3:1. Gênesis 3:22 agora termina corretamente em “viva eternamente”.
+- As mesmas correções foram aplicadas aos arquivos de dados
+  `database/dumps/biblia_versiculos.sql.sql` e
+  `database/init/03-biblia-versiculos.sql`, para manter dumps e inicialização
+  do Docker alinhados.
+- As passagens foram conferidas com a [Bíblia Ave Maria online, Gênesis 3](https://www.bibliacatolica.com.br/biblia-ave-maria/genesis/3/)
+  e [São João 10](https://www.bibliacatolica.com.br/biblia-ave-maria/sao-joao/10/).
+
+## Comandos e verificações em 30/11/2026
+
+```powershell
+php -S 127.0.0.1:8010 -t public
+php -l public\leitura.php
+git diff --check
+rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
+```
+
+- A atualização do banco foi executada por PHP CLI/PDO; o `à` de Gênesis 3:1
+  foi enviado como parâmetro UTF-8 (`hex2bin('C3A0')`).
+- No banco, foram substituídos 86 registros com `etersrcnte` e corrigido o
+  texto de João 10:28.
+- O servidor local foi encerrado após os testes.
+- O teste automatizado no Chrome confirmou que a próxima fala estava na fila
+  antes do término da atual e que a página avançou para o capítulo seguinte.
+  Esse teste verifica a fila e a atualização da página, não a qualidade acústica
+  no dispositivo do usuário.
+- A consulta ao banco confirmou zero ocorrências restantes de
+  `etersrcnte`, `Eu llhes dou` e `Ela disse a mulher`.
