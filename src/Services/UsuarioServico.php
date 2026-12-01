@@ -74,7 +74,7 @@ final class UsuarioServico
 
 	public function autenticar(string $email, string $senha): ?Usuario
 	{
-		$email = trim($email);
+		$email = strtolower(trim($email));
 		if (!Validacoes::email($email) || $senha === '') {
 			return null;
 		}
@@ -103,7 +103,7 @@ final class UsuarioServico
 	public function inserir(string $nome, string $email, string $senha): int
 	{
 		$nome = trim($nome);
-		$email = trim($email);
+		$email = strtolower(trim($email));
 
 		if (!Validacoes::nome($nome)) {
 			throw new DomainException('Informe um nome com até 150 caracteres.');
