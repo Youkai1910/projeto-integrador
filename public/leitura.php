@@ -260,6 +260,7 @@ function escaparLeitura(string $valor): string
                             botao.setAttribute('aria-expanded', aberto ? 'false' : 'true');
                             grade.classList.toggle('aberta', !aberto);
                         });
+                        botao.dataset.capitulosConfigurado = 'true';
                     }());
                 </script>
             </section>
@@ -345,7 +346,7 @@ function escaparLeitura(string $valor): string
                     <?php endif; ?>
                     <nav class="troca-livro" aria-label="Navegar entre livros">
                         <?php if ($livroAnterior !== null): ?><a href="leitura.php?livro=<?= (int) $livroAnterior['id'] ?>">← <?= escaparLeitura((string) $livroAnterior['label']) ?></a><?php endif; ?>
-                        <?php if ($livroSeguinte !== null): ?><a href="leitura.php?livro=<?= (int) $livroSeguinte['id'] ?>"><?= escaparLeitura((string) $livroSeguinte['label']) ?> →</a><?php endif; ?>
+                        <?php if ($livroSeguinte !== null): ?><a href="leitura.php?livro=<?= (int) $livroSeguinte['id'] ?>" data-proximo-livro="leitura.php?livro=<?= (int) $livroSeguinte['id'] ?>&amp;capitulo=1#texto"><?= escaparLeitura((string) $livroSeguinte['label']) ?> →</a><?php endif; ?>
                     </nav>
                 </article>
             <?php endif; ?>
@@ -376,46 +377,71 @@ function escaparLeitura(string $valor): string
 <?php if ($numeroCapitulo !== null && $versiculos !== []): ?>
 <script>
     (function () {
-        var botaoOuvir = document.getElementById('ouvir-capitulo');
-        var botaoPausar = document.getElementById('pausar-leitura');
-        var botaoContinuar = document.getElementById('continuar-leitura');
-        var botaoParar = document.getElementById('parar-leitura');
-        var status = document.getElementById('status-leitura-audio');
-        var versiculos = Array.prototype.map.call(
-            document.querySelectorAll('#texto .lista-versiculos li'),
-            function (elemento) {
-                var paragrafo = elemento.querySelector('p');
-                var copia = paragrafo ? paragrafo.cloneNode(true) : null;
-                var botoes = copia ? copia.querySelectorAll('button') : [];
+        var botaoOuvir;
+        var botaoPausar;
+        var botaoContinuar;
+        var botaoParar;
+        var status;
+        var versiculos = [];
+        var textoCompleto = '';
 
-                for (var indiceBotao = 0; indiceBotao < botoes.length; indiceBotao += 1) {
-                    botoes[indiceBotao].parentNode.removeChild(botoes[indiceBotao]);
+        function extrairVersiculos(raiz) {
+            return Array.prototype.map.call(
+                raiz.querySelectorAll('#texto .lista-versiculos li'),
+                function (elemento) {
+                    var paragrafo = elemento.querySelector('p');
+                    var copia = paragrafo ? paragrafo.cloneNode(true) : null;
+                    var botoes = copia ? copia.querySelectorAll('button') : [];
+
+                    for (var indiceBotao = 0; indiceBotao < botoes.length; indiceBotao += 1) {
+                        botoes[indiceBotao].parentNode.removeChild(botoes[indiceBotao]);
+                    }
+
+                    return {
+                        elemento: elemento,
+                        texto: copia ? copia.textContent.trim() : ''
+                    };
                 }
-
-                return {
-                    elemento: elemento,
-                    texto: copia ? copia.textContent.trim() : ''
-                };
-            }
-        ).filter(function (versiculo) {
-            return versiculo.texto !== '';
-        });
-
-        if (versiculos.length === 0) {
-            botaoOuvir.disabled = true;
-            status.textContent = 'Não há texto disponível para a leitura em voz alta.';
-            return;
+            ).filter(function (versiculo) {
+                return versiculo.texto !== '';
+            });
         }
 
-        var textoCompleto = '';
-        versiculos.forEach(function (versiculo, indice) {
-            if (indice > 0) {
-                textoCompleto += '\n';
+        function prepararCapitulo(raiz) {
+            botaoOuvir = raiz.querySelector('#ouvir-capitulo');
+            botaoPausar = raiz.querySelector('#pausar-leitura');
+            botaoContinuar = raiz.querySelector('#continuar-leitura');
+            botaoParar = raiz.querySelector('#parar-leitura');
+            status = raiz.querySelector('#status-leitura-audio');
+            versiculos = extrairVersiculos(raiz);
+            textoCompleto = '';
+
+            versiculos.forEach(function (versiculo, indice) {
+                if (indice > 0) {
+                    textoCompleto += '\n';
+                }
+                versiculo.inicioTexto = textoCompleto.length;
+                textoCompleto += versiculo.texto;
+                versiculo.fimTexto = textoCompleto.length;
+            });
+
+            return botaoOuvir !== null
+                && botaoPausar !== null
+                && botaoContinuar !== null
+                && botaoParar !== null
+                && status !== null
+                && versiculos.length > 0;
+        }
+
+        if (!prepararCapitulo(document)) {
+            if (botaoOuvir !== null) {
+                botaoOuvir.disabled = true;
             }
-            versiculo.inicioTexto = textoCompleto.length;
-            textoCompleto += versiculo.texto;
-            versiculo.fimTexto = textoCompleto.length;
-        });
+            if (status !== null) {
+                status.textContent = 'Não há texto disponível para a leitura em voz alta.';
+            }
+            return;
+        }
 
         if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
             botaoOuvir.disabled = true;
@@ -428,12 +454,20 @@ function escaparLeitura(string $valor): string
         var leituraAtiva = false;
         var leituraPausada = false;
         var versiculoEmLeitura = null;
+        var proximaLeitura = null;
+        var falaAtualTerminou = false;
 
         function atualizarControles() {
             botaoOuvir.disabled = leituraAtiva;
             botaoPausar.disabled = !leituraAtiva || leituraPausada;
             botaoContinuar.disabled = !leituraAtiva || !leituraPausada;
             botaoParar.disabled = !leituraAtiva;
+        }
+
+        function atualizarStatus(mensagem) {
+            if (status !== null) {
+                status.textContent = mensagem;
+            }
         }
 
         function limparDestaque() {
@@ -480,10 +514,135 @@ function escaparLeitura(string $valor): string
             }
         }
 
-        function falarCapitulo(sessaoAtual) {
-            var fala = new window.SpeechSynthesisUtterance(textoCompleto);
-            configurarVoz(fala);
+        function obterProximaLeitura() {
+            var proximoCapitulo = document.querySelector('.navegacao-capitulo a[aria-label="Próximo capítulo"]');
+            if (proximoCapitulo !== null) {
+                return proximoCapitulo.href;
+            }
+
+            var proximoLivro = document.querySelector('[data-proximo-livro]');
+            return proximoLivro !== null
+                ? new URL(proximoLivro.getAttribute('data-proximo-livro'), window.location.href).href
+                : null;
+        }
+
+        function encerrarComFalhaNaProximaLeitura(erro) {
+            console.error('Falha ao carregar a próxima leitura em áudio:', erro);
+            sessao += 1;
+            leituraAtiva = false;
+            leituraPausada = false;
+            proximaLeitura = null;
+            sintetizador.cancel();
+            limparDestaque();
+            atualizarControles();
+            atualizarStatus('Não foi possível carregar a próxima leitura. Use o link de navegação para continuar.');
+        }
+
+        function ativarProximaLeitura(leitura, sessaoAtual, falaEnfileirada) {
+            if (sessaoAtual !== sessao || !leituraAtiva) {
+                return;
+            }
+
+            var conteudoAtual = document.querySelector('#conteudo-principal');
+            if (conteudoAtual === null) {
+                encerrarComFalhaNaProximaLeitura(new Error('O conteúdo atual da leitura não foi encontrado.'));
+                return;
+            }
+
+            conteudoAtual.replaceWith(leitura.conteudo);
+            document.title = leitura.titulo;
+            window.history.pushState({ leituraAutomatica: true }, '', leitura.url);
+
+            if (!prepararCapitulo(document)) {
+                encerrarComFalhaNaProximaLeitura(new Error('Não foi possível preparar a próxima leitura.'));
+                return;
+            }
+
+            versiculoEmLeitura = null;
             destacarVersiculo(0);
+            proximaLeitura = null;
+            falaAtualTerminou = false;
+            configurarEventosCapitulo();
+            atualizarControles();
+            atualizarStatus(leituraPausada ? 'Leitura pausada.' : 'Leitura em voz alta continuando.');
+
+            if (!falaEnfileirada) {
+                sintetizador.speak(leitura.fala);
+            }
+            prepararProximaLeitura(sessaoAtual);
+        }
+
+        function prepararProximaLeitura(sessaoAtual) {
+            var url = obterProximaLeitura();
+            if (url === null) {
+                proximaLeitura = null;
+                return;
+            }
+
+            proximaLeitura = { url: url, carregando: true };
+            fetch(url, { credentials: 'same-origin' })
+                .then(function (resposta) {
+                    if (!resposta.ok) {
+                        throw new Error('A próxima leitura respondeu com HTTP ' + resposta.status + '.');
+                    }
+                    return resposta.text();
+                })
+                .then(function (html) {
+                    if (sessaoAtual !== sessao || !leituraAtiva) {
+                        return;
+                    }
+
+                    var pagina = new DOMParser().parseFromString(html, 'text/html');
+                    var novoConteudo = pagina.querySelector('#conteudo-principal');
+                    if (novoConteudo === null || extrairVersiculos(novoConteudo).length === 0) {
+                        throw new Error('A próxima leitura não contém versículos disponíveis.');
+                    }
+
+                    var versiculosProximos = extrairVersiculos(novoConteudo);
+                    var textoProximo = '';
+                    versiculosProximos.forEach(function (versiculo, indice) {
+                        if (indice > 0) {
+                            textoProximo += '\n';
+                        }
+                        versiculo.inicioTexto = textoProximo.length;
+                        textoProximo += versiculo.texto;
+                        versiculo.fimTexto = textoProximo.length;
+                    });
+
+                    var fala = criarFala(textoProximo, sessaoAtual);
+                    var leitura = {
+                        url: url,
+                        conteudo: novoConteudo,
+                        titulo: pagina.title,
+                        fala: fala,
+                        enfileirada: false
+                    };
+                    proximaLeitura = leitura;
+
+                    if (falaAtualTerminou) {
+                        ativarProximaLeitura(leitura, sessaoAtual, false);
+                    } else {
+                        sintetizador.speak(fala);
+                        leitura.enfileirada = true;
+                    }
+                })
+                .catch(function (erro) {
+                    if (sessaoAtual !== sessao || !leituraAtiva) {
+                        return;
+                    }
+
+                    proximaLeitura = { url: url, erro: erro };
+                    if (falaAtualTerminou) {
+                        encerrarComFalhaNaProximaLeitura(erro);
+                    } else {
+                        atualizarStatus('O próximo capítulo não pôde ser preparado; a leitura atual continuará.');
+                    }
+                });
+        }
+
+        function criarFala(texto, sessaoAtual) {
+            var fala = new window.SpeechSynthesisUtterance(texto);
+            configurarVoz(fala);
 
             fala.onboundary = function (evento) {
                 if (sessaoAtual !== sessao || !leituraAtiva || typeof evento.charIndex !== 'number') {
@@ -506,10 +665,24 @@ function escaparLeitura(string $valor): string
                 }
 
                 limparDestaque();
+                falaAtualTerminou = true;
+                if (proximaLeitura !== null && proximaLeitura.conteudo) {
+                    ativarProximaLeitura(proximaLeitura, sessaoAtual, proximaLeitura.enfileirada);
+                    return;
+                }
+                if (proximaLeitura !== null && proximaLeitura.erro) {
+                    encerrarComFalhaNaProximaLeitura(proximaLeitura.erro);
+                    return;
+                }
+                if (proximaLeitura !== null && proximaLeitura.carregando) {
+                    atualizarStatus('Capítulo concluído. Preparando a próxima leitura...');
+                    return;
+                }
+
                 leituraAtiva = false;
                 leituraPausada = false;
                 atualizarControles();
-                status.textContent = 'Leitura concluída.';
+                atualizarStatus('Leitura concluída. Você chegou ao último livro.');
             };
 
             fala.onerror = function () {
@@ -520,62 +693,94 @@ function escaparLeitura(string $valor): string
                 sessao += 1;
                 leituraAtiva = false;
                 leituraPausada = false;
+                proximaLeitura = null;
+                falaAtualTerminou = false;
                 sintetizador.cancel();
                 limparDestaque();
                 atualizarControles();
-                status.textContent = 'Não foi possível reproduzir a leitura em voz alta.';
+                atualizarStatus('Não foi possível reproduzir a leitura em voz alta.');
             };
 
-            sintetizador.speak(fala);
+            return fala;
         }
 
-        botaoOuvir.addEventListener('click', function () {
-            sessao += 1;
-            leituraAtiva = true;
-            leituraPausada = false;
-            limparDestaque();
-            if (sintetizador.paused) {
+        function falarCapitulo(sessaoAtual) {
+            destacarVersiculo(0);
+            sintetizador.speak(criarFala(textoCompleto, sessaoAtual));
+            prepararProximaLeitura(sessaoAtual);
+        }
+
+        function configurarEventosCapitulo() {
+            botaoOuvir.addEventListener('click', function () {
+                sessao += 1;
+                leituraAtiva = true;
+                leituraPausada = false;
+                proximaLeitura = null;
+                falaAtualTerminou = false;
+                limparDestaque();
+                if (sintetizador.paused) {
+                    sintetizador.resume();
+                }
+                atualizarControles();
+                atualizarStatus('Leitura em voz alta iniciada.');
+                falarCapitulo(sessao);
+            });
+
+            botaoPausar.addEventListener('click', function () {
+                if (!leituraAtiva || leituraPausada) {
+                    return;
+                }
+
+                sintetizador.pause();
+                leituraPausada = true;
+                atualizarControles();
+                atualizarStatus('Leitura pausada.');
+            });
+
+            botaoContinuar.addEventListener('click', function () {
+                if (!leituraAtiva || !leituraPausada) {
+                    return;
+                }
+
                 sintetizador.resume();
+                leituraPausada = false;
+                atualizarControles();
+                atualizarStatus('Leitura continuando.');
+            });
+
+            botaoParar.addEventListener('click', function () {
+                sessao += 1;
+                leituraAtiva = false;
+                leituraPausada = false;
+                proximaLeitura = null;
+                falaAtualTerminou = false;
+                sintetizador.cancel();
+                limparDestaque();
+                atualizarControles();
+                atualizarStatus('Leitura interrompida.');
+            });
+
+            var botaoCapitulos = document.getElementById('capitulos-toggle');
+            var gradeCapitulos = document.getElementById('grade-capitulos');
+            if (botaoCapitulos !== null && gradeCapitulos !== null && botaoCapitulos.dataset.capitulosConfigurado !== 'true') {
+                botaoCapitulos.addEventListener('click', function () {
+                    var aberto = botaoCapitulos.getAttribute('aria-expanded') === 'true';
+                    botaoCapitulos.setAttribute('aria-expanded', aberto ? 'false' : 'true');
+                    gradeCapitulos.classList.toggle('aberta', !aberto);
+                });
+                botaoCapitulos.dataset.capitulosConfigurado = 'true';
             }
-            atualizarControles();
-            status.textContent = 'Leitura em voz alta iniciada.';
-            falarCapitulo(sessao);
-        });
+        }
 
-        botaoPausar.addEventListener('click', function () {
-            if (!leituraAtiva || leituraPausada) {
-                return;
-            }
+        configurarEventosCapitulo();
 
-            sintetizador.pause();
-            leituraPausada = true;
-            atualizarControles();
-            status.textContent = 'Leitura pausada.';
-        });
-
-        botaoContinuar.addEventListener('click', function () {
-            if (!leituraAtiva || !leituraPausada) {
-                return;
-            }
-
-            sintetizador.resume();
-            leituraPausada = false;
-            atualizarControles();
-            status.textContent = 'Leitura continuando.';
-        });
-
-        botaoParar.addEventListener('click', function () {
-            sessao += 1;
-            leituraAtiva = false;
-            leituraPausada = false;
-            sintetizador.cancel();
-            limparDestaque();
-            atualizarControles();
-            status.textContent = 'Leitura interrompida.';
+        window.addEventListener('popstate', function () {
+            window.location.reload();
         });
 
         window.addEventListener('pagehide', function () {
             sessao += 1;
+            proximaLeitura = null;
             sintetizador.cancel();
             limparDestaque();
         });
