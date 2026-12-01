@@ -116,7 +116,9 @@ if (isset($_GET['status']) && is_string($_GET['status'])) {
 
 $somenteFavoritosBiblicos = isset($_GET['ver']) && $_GET['ver'] === 'favoritos';
 $anotacoes = $somenteFavoritosBiblicos ? [] : $servico->listarDoUsuario($usuarioId);
-$favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
+$favoritosBiblicos = $somenteFavoritosBiblicos
+    ? $servicoFavoritosBiblicos->listarDoUsuario($usuarioId)
+    : [];
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -162,7 +164,7 @@ $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
         </form>
 
         <?php if (!$anotacoes): ?>
-            <p class="anotacoes-vazio">Você ainda não tem anotações. Seus favoritos bíblicos aparecem abaixo.</p>
+            <p class="anotacoes-vazio">Você ainda não tem anotações.</p>
         <?php else: ?>
             <div class="anotacoes-filtros" id="filtros-anotacoes" hidden>
                 <div>
@@ -230,8 +232,9 @@ $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
         <?php endif; ?>
         <?php endif; ?>
 
+        <?php if ($somenteFavoritosBiblicos): ?>
         <section class="favoritos-biblicos" id="favoritos-biblicos" tabindex="-1" aria-labelledby="titulo-favoritos-biblicos">
-            <h2 id="titulo-favoritos-biblicos"><?= $somenteFavoritosBiblicos ? 'Versículos e capítulos salvos' : 'Favoritos bíblicos' ?></h2>
+            <h2 id="titulo-favoritos-biblicos">Versículos e capítulos salvos</h2>
             <?php if (!$favoritosBiblicos): ?>
                 <p class="anotacoes-vazio">Você ainda não salvou versículos ou capítulos favoritos.</p>
             <?php else: ?>
@@ -277,6 +280,7 @@ $favoritosBiblicos = $servicoFavoritosBiblicos->listarDoUsuario($usuarioId);
                 </div>
             <?php endif; ?>
         </section>
+        <?php endif; ?>
     </section>
 </main>
 </body>
