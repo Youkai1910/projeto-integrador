@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS `verses` (
   `text` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   PRIMARY KEY (`id`),
   INDEX `idx_verses_book_chapter` (`book`, `chapter`),
-  INDEX `idx_verses_chapter_verse` (`chapter`, `verse`)
+  INDEX `idx_verses_chapter_verse` (`chapter`, `verse`),
+  UNIQUE INDEX `idx_verses_book_chapter_verse` (`book`, `chapter`, `verse`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET foreign_key_checks = 1;
