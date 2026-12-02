@@ -30,7 +30,7 @@ if ($estaLogado) {
         $servicoUsuario = new UsuarioServico(ConexaoBD::getConexao());
         $ehAdministrador = $servicoUsuario->ehAdministrador((int) $idUsuarioSessao);
     } catch (Throwable $e) {
-        error_log($e->getMessage());
+        \ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Página inicial');
     }
 }
 

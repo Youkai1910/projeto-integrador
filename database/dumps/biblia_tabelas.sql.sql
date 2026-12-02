@@ -1,6 +1,6 @@
 -- Adminer 4.8.1 MySQL 8.0.32 dump
 
--- Importe este arquivo no banco configurado em DB_NAME/BIBLIA_DB_NAME.
+-- Importe este arquivo no banco configurado em DB_NAME.
 -- Não contém DROP DATABASE nem USE fixo.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';

@@ -1,0 +1,7 @@
+.git
+.env
+.secrets
+vendor
+logs/*.log
+*.stage*.tmp
+wordpress-plugin

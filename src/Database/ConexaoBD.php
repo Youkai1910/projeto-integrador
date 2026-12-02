@@ -5,6 +5,7 @@ use PDO;
 use PDOException;
 use RuntimeException;
 use ProjetoIntegrador\Helpers\Env;
+use ProjetoIntegrador\Helpers\LogServico;
 
 final class ConexaoBD
 {
@@ -19,7 +20,7 @@ final class ConexaoBD
         if (self::$conexao === null) {
             Env::carregar();
             $host = Env::obter('DB_HOST', 'localhost');
-            $database = Env::obter('BIBLIA_DB_NAME', Env::obter('DB_NAME', 'biblia_catolica'));
+            $database = Env::obter('DB_NAME', 'biblia_catolica');
             $username = Env::obter('DB_USER');
             $password = Env::obter('DB_PASSWORD');
 
@@ -38,7 +39,7 @@ final class ConexaoBD
             try {
                 self::$conexao = new PDO($dsn, $username, $password, $options);
             } catch (PDOException $e) {
-                error_log($e->getMessage());
+                \ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Conexão MySQL');
                 throw new RuntimeException(
                     'Não foi possível conectar ao banco de dados. Contate o suporte.',
                     0,

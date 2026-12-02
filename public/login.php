@@ -5,6 +5,7 @@ use ProjetoIntegrador\Database\ConexaoBD;
 use ProjetoIntegrador\Helpers\Seguranca;
 use ProjetoIntegrador\Services\RecuperacaoSenhaServico;
 use ProjetoIntegrador\Services\UsuarioServico;
+use ProjetoIntegrador\Services\LimiteTentativasServico;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -24,11 +25,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $conexao = ConexaoBD::getConexao();
+        $origem = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $limites = new LimiteTentativasServico($conexao);
+        $limites->verificar('login', $origem, 10, 900);
         $servico = new UsuarioServico($conexao);
         $usuario = $servico->autenticar($email, $senha);
         if ($usuario === null || $usuario->obterId() === null) {
+            $limites->registrarFalha('login', $origem, 10, 900);
             throw new DomainException('E-mail ou senha inválidos.');
         }
+        $limites->limpar('login', $origem);
 
         session_regenerate_id(true);
         $_SESSION['usuario'] = [
@@ -50,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (DomainException $e) {
         $_SESSION['auth_flash'] = ['mensagem' => $e->getMessage(), 'tipo' => 'erro'];
     } catch (\Throwable $e) {
-        error_log($e->getMessage());
+        \ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Autenticação');
         $_SESSION['auth_flash'] = ['mensagem' => 'Não foi possível entrar agora. Tente novamente.', 'tipo' => 'erro'];
     }
 

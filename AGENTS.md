@@ -45,10 +45,11 @@ no servidor; não confie somente no valor do banco ou na interface.
 ## Cadastro e administração de usuários
 
 - `public/cadastro.php` sempre cria contas com perfil `usuario`.
-- `public/login.php` define `$_SESSION['usuario']['id']` e `$_SESSION['usuario_id']`.
+- `public/login.php` define `$_SESSION['usuario']['id']`.
   `public/logout.php` aceita somente POST com token CSRF.
-- As rotas administrativas exigem sessão autenticada e autorizam o usuário
-  conforme `usuarios.tipo = 'admin'` ou o identificador `ADMIN_USER_ID`.
+- As rotas administrativas exigem sessão autenticada, `ADMIN_USER_ID`
+  configurado e autorização por `usuarios.tipo = 'admin'` ou correspondência
+  com o identificador configurado.
 - O perfil `editor` existe no esquema do banco, mas não concede acesso
   administrativo por si só.
 - O bootstrap administrativo fica em `src/Bootstrap/admin.php`, fora da raiz web.
@@ -56,8 +57,7 @@ no servidor; não confie somente no valor do banco ou na interface.
 ## Anotações
 
 - A página `public/admin/anotacoes.php` exige uma sessão autenticada com o
-  identificador positivo do usuário em `$_SESSION['usuario_id']`; o fluxo de
-  autenticação deve definir esse valor após o login.
+  identificador positivo em `$_SESSION['usuario']['id']`.
 - `AnotacaoServico` limita listagem, edição, favoritos e exclusão ao dono da
   anotação e usa consultas preparadas.
 - A página usa token CSRF nos formulários e `Validacoes::textoAnotacao()` para
@@ -187,10 +187,12 @@ Configure antes de iniciar o servidor:
 ```text
 DB_HOST=localhost
 DB_NAME=biblia_catolica
-BIBLIA_DB_NAME=biblia_catolica
-DB_USER=usuario_do_banco
-DB_PASSWORD=senha_segura
-FORMSPREE_FORM_ID=seu_id_de_formulario
+DB_USER=usuario_local
+DB_PASSWORD=senha_local
+DB_APP_USER=portal_biblico
+MYSQL_ROOT_PASSWORD=senha_root_local
+ADMIN_USER_ID=
+FORMSPREE_FORM_ID=
 CURL_CA_BUNDLE=
 ```
 

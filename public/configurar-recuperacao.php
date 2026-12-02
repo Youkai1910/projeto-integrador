@@ -68,7 +68,7 @@ try {
 } catch (DomainException $erro) {
     $erros[] = $erro->getMessage();
 } catch (Throwable $erro) {
-    error_log($erro->getMessage());
+    \ProjetoIntegrador\Helpers\LogServico::registrar($erro, 'Configuração de recuperação');
     $erros[] = 'Não foi possível salvar as perguntas. Tente novamente.';
 }
 

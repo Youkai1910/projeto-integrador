@@ -1,4 +1,4 @@
--- Carga controlada: selecione DB_NAME/BIBLIA_DB_NAME antes de importar.
+-- Carga controlada: selecione DB_NAME antes de importar.
 -- Este arquivo não cria nem remove banco e não usa USE fixo.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';

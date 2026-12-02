@@ -22,7 +22,7 @@ $tokenCsrf = Seguranca::obterTokenCsrf();
 try {
     $usuarios = $usuarioServico->listar($busca);
 } catch (Throwable $e) {
-    error_log($e->getMessage());
+    \ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Listagem administrativa de usuários');
     http_response_code(500);
     $usuarios = [];
     $mensagem = 'Não foi possível carregar a lista de usuários.';

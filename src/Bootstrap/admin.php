@@ -44,7 +44,7 @@ try {
 
     $idAdministrador = (int) $idAdministrador;
 } catch (Throwable $e) {
-    error_log($e->getMessage());
+    LogServico::registrar($e, 'Bootstrap administrativo');
     http_response_code(500);
     echo '<!DOCTYPE html><html lang="pt-BR"><meta charset="UTF-8"><title>Erro</title>'
         . '<body><h1>Não foi possível acessar a área administrativa</h1>'

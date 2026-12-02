@@ -7,9 +7,23 @@ use ProjetoIntegrador\Helpers\Utils;
 require_once dirname(__DIR__, 2) . '/src/Bootstrap/admin.php';
 
 $arquivoLog = dirname(__DIR__, 2) . '/logs/erros.log';
-$linhas = is_file($arquivoLog)
-    ? file($arquivoLog, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
-    : [];
+$linhas = [];
+if (is_file($arquivoLog) && is_readable($arquivoLog)) {
+    $handle = fopen($arquivoLog, 'rb');
+    if ($handle !== false) {
+        while (($linha = fgets($handle)) !== false) {
+            $linha = trim($linha);
+            if ($linha === '') {
+                continue;
+            }
+            $linhas[] = $linha;
+            if (count($linhas) > 200) {
+                array_shift($linhas);
+            }
+        }
+        fclose($handle);
+    }
+}
 
 $registros = [];
 foreach (array_reverse($linhas) as $linha) {

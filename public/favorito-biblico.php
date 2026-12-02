@@ -117,6 +117,6 @@ try {
 } catch (InvalidArgumentException $erro) {
     responderFavoritoErro(400, $erro->getMessage());
 } catch (Throwable $erro) {
-    error_log($erro->getMessage());
+    \ProjetoIntegrador\Helpers\LogServico::registrar($erro, 'Favoritos bíblicos');
     responderFavoritoErro(500, 'Não foi possível atualizar o favorito bíblico. Tente novamente.');
 }

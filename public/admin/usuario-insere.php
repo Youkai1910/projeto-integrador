@@ -33,7 +33,7 @@ try {
 } catch (DomainException $e) {
 	Seguranca::guardarMensagem($e->getMessage(), 'erro');
 } catch (Throwable $e) {
-	error_log($e->getMessage());
+	\ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Cadastro administrativo de usuário');
 	Seguranca::guardarMensagem('Não foi possível cadastrar a conta. Tente novamente.', 'erro');
 }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 use ProjetoIntegrador\Database\ConexaoBD;
 use ProjetoIntegrador\Helpers\Seguranca;
 use ProjetoIntegrador\Services\RecuperacaoSenhaServico;
+use ProjetoIntegrador\Services\LimiteTentativasServico;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -47,6 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $servico = new RecuperacaoSenhaServico(ConexaoBD::getConexao());
+        $limites = new LimiteTentativasServico(ConexaoBD::getConexao());
+        $limites->consumir('recuperacao', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), 20, 900);
         $etapa = $_POST['etapa'] ?? null;
         if ($etapa === 'email') {
             if ($inicioJanela === 0 || time() - $inicioJanela >= 900) {
@@ -137,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erros[] = $erro->getMessage();
         }
     } catch (Throwable $erro) {
-        error_log($erro->getMessage());
+        \ProjetoIntegrador\Helpers\LogServico::registrar($erro, 'Recuperação de senha');
         $erros[] = 'Não foi possível processar a solicitação. Tente novamente.';
     }
 }

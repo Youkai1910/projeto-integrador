@@ -2,5 +2,6 @@
 
 # Configuracoes e credenciais locais
 *.log
+logs/*.log.*
 .env
 .secrets/

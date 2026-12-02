@@ -50,11 +50,33 @@ e configure esse valor em `ADMIN_USER_ID`:
 ADMIN_USER_ID=1
 ```
 
-Todas as contas têm o mesmo perfil de usuário. A conta cujo ID corresponde a
-`ADMIN_USER_ID` pode gerenciar outras contas; nenhuma conta recebe perfil de
-administrador ou editor no banco. Sem essa configuração, as rotas administrativas
-ficam indisponíveis. Usuários podem excluir a própria conta em **Minha conta**,
-confirmando a senha atual; isso também remove as anotações e favoritos vinculados.
+As rotas administrativas ficam indisponíveis até `ADMIN_USER_ID` estar
+configurado. Depois disso, o servidor autoriza a conta cujo ID corresponde ao
+valor configurado ou uma conta com `usuarios.tipo = 'admin'`. O perfil `editor`
+continua no esquema por compatibilidade, mas não recebe acesso administrativo
+nesta versão da `main`. Usuários autenticados podem excluir a própria conta em
+**Minha conta**, confirmando a senha atual; isso também remove anotações e
+favoritos vinculados.
+
+## Docker
+
+Copie `.env.example` para `.env` e preencha senhas próprias em `DB_PASSWORD` e
+`MYSQL_ROOT_PASSWORD` antes de iniciar os serviços. O contêiner PHP deve instalar
+cURL, PDO MySQL e o autoload Composer durante o build; o volume `vendor_data`
+preserva dependências sem depender de `vendor/` no host. Nunca publique nem
+reutilize credenciais reais em arquivos versionados.
+
+No Docker, `DB_APP_USER` é a conta MySQL não-root usada pela aplicação;
+`DB_USER` pode continuar sendo diferente para o servidor PHP local.
+
+Em instalações Docker já inicializadas, alterar `.env` não muda automaticamente
+as credenciais dentro de `mysql_data`. Faça backup e migre as credenciais no
+MySQL explicitamente, incluindo criação/concessão para `DB_APP_USER`; não remova
+o volume para evitar perda de dados.
+
+A documentação operacional do projeto atual usa um único banco `DB_NAME` para
+usuários, anotações, favoritos e dados bíblicos. `BIBLIA_DB_NAME`, presente em
+configurações antigas, não separa bancos na implementação atual.
 
 ## Recuperação de senha
 
@@ -100,3 +122,19 @@ instalação existente, execute o script novamente para criar a tabela de
 favoritos e converter perfis antigos em contas de usuário padrão. Usuários
 autenticados podem favoritar versículos e capítulos na página de leitura; esses
 itens aparecem em uma seção própria na página de anotações.
+
+## Limite de tentativas e compatibilidade de perfis
+
+O login limita falhas por endereço de origem e o fluxo de recuperação limita
+solicitações por origem, com janela temporária persistida na tabela
+`limites_tentativas`. O hash armazenado usa HMAC com a credencial do banco; o IP
+não é persistido em texto. Em bancos existentes, execute novamente
+`database/dumps/tabelas_usuarios_anotacoes.sql` antes de depender do limite
+persistente; se a tabela ainda não existir, a aplicação usa fallback limitado à
+sessão até a migração ser aplicada.
+
+A política ativa da `main` é de usuário comum e administrador identificado por
+`ADMIN_USER_ID` ou perfil `admin`, após a configuração obrigatória do bootstrap.
+O perfil `editor` permanece no ENUM por compatibilidade, mas não recebe acesso
+administrativo. Regras editoriais e restrições antigas de autoexclusão descritas
+no histórico da `biblia_anderson` são referências legadas, não a política ativa.

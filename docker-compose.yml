@@ -26,21 +26,25 @@ services:
 
   app:
     build:
-      context: ./docker/php
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/php/Dockerfile
     container_name: pi_app
     restart: unless-stopped
     volumes:
       - ./:/var/www/html
+      - vendor_data:/var/www/html/vendor
     environment:
-      - DB_HOST=db
-      - DB_NAME=biblia_catolica
-      - DB_USER=root
-      - DB_PASSWORD=senacpenha
-      - ADMIN_USER_ID=${ADMIN_USER_ID:-}
-      - FORMSPREE_FORM_ID=${FORMSPREE_FORM_ID:-}
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-biblia_catolica}
+      DB_USER: ${DB_APP_USER:-portal_biblico}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      ADMIN_USER_ID: ${ADMIN_USER_ID:-}
+      FORMSPREE_FORM_ID: ${FORMSPREE_FORM_ID:-}
+      MAIL_TO: ${MAIL_TO:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   db:
     image: mysql:8.0
@@ -48,13 +52,21 @@ services:
     restart: unless-stopped
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_ROOT_PASSWORD: senacpenha
-      MYSQL_DATABASE: biblia_catolica
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD no .env}
+      MYSQL_DATABASE: ${DB_NAME:-biblia_catolica}
+      MYSQL_USER: ${DB_APP_USER:-portal_biblico}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
 volumes:
   mysql_data:
+  vendor_data:
   caddy_data:
   caddy_config:

@@ -27,7 +27,6 @@ if ($estaLogado) {
         $servicoUsuario = new UsuarioServico(ConexaoBD::getConexao());
         $ehAdministrador = $servicoUsuario->ehAdministrador((int) $idUsuarioSessao);
     } catch (\Throwable $e) {
-        error_log($e->getMessage());
     }
 }
 
@@ -103,7 +102,7 @@ try {
         $tokenFavoritosBiblicos = Seguranca::obterTokenCsrf();
     }
 } catch (\Throwable $e) {
-    error_log($e->getMessage());
+    \ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Leitura bíblica');
     http_response_code(500);
     $erroLeitura = 'Não foi possível carregar a leitura. Verifique a conexão e tente novamente.';
     $livros = [];

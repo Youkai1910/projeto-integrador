@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (DomainException $e) {
         $_SESSION['contato_flash'] = ['mensagem' => $e->getMessage(), 'tipo' => 'erro'];
     } catch (Throwable $e) {
-        error_log($e->getMessage());
+        \ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Formulário de contato');
         $_SESSION['contato_flash'] = ['mensagem' => 'Não foi possível enviar a mensagem agora. Tente novamente ou use o e-mail informado.', 'tipo' => 'erro'];
     }
 

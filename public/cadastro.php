@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($conexao instanceof \PDO && $conexao->inTransaction()) {
             $conexao->rollBack();
         }
-        error_log($e->getMessage());
+        \ProjetoIntegrador\Helpers\LogServico::registrar($e, 'Cadastro público');
         $_SESSION['cadastro_flash'] = ['mensagem' => 'Não foi possível concluir o cadastro. Confira a conexão e tente novamente.', 'tipo' => 'erro'];
     }
 

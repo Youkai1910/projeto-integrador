@@ -25,6 +25,17 @@ CREATE TABLE IF NOT EXISTS recuperacao_conta (
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS limites_tentativas (
+    chave_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    tentativas SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    inicio_janela INT UNSIGNED NOT NULL,
+    bloqueado_ate INT UNSIGNED NOT NULL DEFAULT 0,
+    atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (chave_hash),
+    KEY idx_limites_tentativas_bloqueio (bloqueado_ate),
+    KEY idx_limites_tentativas_atualizado (atualizado_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS anotacoes (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     usuario_id INT UNSIGNED NOT NULL,
