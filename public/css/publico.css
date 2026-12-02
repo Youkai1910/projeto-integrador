@@ -1,0 +1,56 @@
+* { box-sizing: border-box; }
+body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 24px; background: linear-gradient(135deg, #e7eff7 0%, #d7e4f1 100%); color: #26384a; font-family: 'Segoe UI', Arial, sans-serif; }
+.cartao-publico { width: min(100%, 560px); padding: clamp(24px, 5vw, 42px); border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(23, 54, 83, 0.18); }
+.voltar { color: #24476b; font-weight: 650; text-decoration: none; }
+.voltar:hover { text-decoration: underline; }
+h1 { margin: 26px 0 8px; color: #173653; font-size: clamp(1.7rem, 5vw, 2.2rem); }
+.cartao-publico > p { line-height: 1.55; color: #587596; }
+.form-publico { display: grid; gap: 16px; margin-top: 24px; }
+.form-publico label { display: grid; gap: 7px; color: #173653; font-weight: 600; }
+.form-publico input, .form-publico textarea { width: 100%; padding: 12px 13px; border: 1px solid #c4d5e7; border-radius: 8px; color: #26384a; font: inherit; }
+.form-publico input:focus, .form-publico textarea:focus { outline: 3px solid rgba(36, 71, 107, 0.18); border-color: #24476b; }
+.form-publico textarea { min-height: 150px; resize: vertical; }
+.form-publico button { justify-self: start; padding: 12px 18px; border: 0; border-radius: 8px; background: #24476b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.form-publico button:hover { background: #173653; }
+.exclusao-conta { margin-top: 30px; padding-top: 20px; border-top: 1px solid #d1deeb; }
+.exclusao-conta h2 { color: #7f1d1d; font-size: 1.25rem; }
+.exclusao-conta > p { padding: 12px 14px; border-radius: 8px; background: #fff0ef; color: #7f1d1d; line-height: 1.5; }
+.form-publico .confirmacao-exclusao { display: flex; grid-template-columns: none; align-items: flex-start; gap: 10px; }
+.form-publico .confirmacao-exclusao input { width: auto; margin: 4px 0 0; }
+.form-publico button.botao-perigo { background: #8a2929; }
+.form-publico button.botao-perigo:hover { background: #702020; }
+.aviso { padding: 12px 14px; border-radius: 8px; line-height: 1.5; }
+.aviso.sucesso { background: #eaf5ec; color: #235b31; }
+.aviso.erro { background: #fff0ef; color: #7f1d1d; }
+.nota { margin-top: 20px; font-size: .9rem; }
+.nota a { color: #24476b; font-weight: 650; }
+.contato-info { padding: 14px; border-radius: 8px; background: #eef3f8; line-height: 1.7; }
+.contato-info a { color: #24476b; font-weight: 650; }
+.nota-ajuda { display: flex; align-items: flex-start; gap: 8px; color: #587596; line-height: 1.55; }
+.ajuda-interativa { position: relative; display: inline-flex; flex: 0 0 auto; margin-top: 2px; }
+.ajuda-interativa details { margin: 0; }
+.ajuda-interativa details > summary { list-style: none; }
+.ajuda-interativa details > summary::-webkit-details-marker { display: none; }
+.ajuda-interativa .ajuda-botao { display: inline-grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 1px solid #24476b; border-radius: 50%; background: #fff; color: #24476b; font-size: .82rem; font-weight: 750; line-height: 1; cursor: help; }
+.ajuda-interativa .ajuda-botao:hover, .ajuda-interativa .ajuda-botao:focus-visible { background: #e7eff7; color: #173653; }
+.ajuda-botao:focus-visible { outline: 3px solid rgba(36, 71, 107, .3); outline-offset: 2px; }
+.ajuda-balao { position: absolute; z-index: 2; top: calc(100% + 10px); left: 0; display: none; width: min(300px, calc(100vw - 48px)); padding: 32px 14px 12px; border: 2px solid #24476b; border-radius: 14px 14px 14px 4px; background: #fff8df; box-shadow: 0 8px 20px rgba(23, 54, 83, .2); color: #26384a; font-size: .9rem; font-weight: 400; line-height: 1.55; }
+.ajuda-balao::before { position: absolute; top: -9px; left: 8px; width: 14px; height: 14px; border-top: 2px solid #24476b; border-left: 2px solid #24476b; background: #fff8df; content: ""; transform: rotate(45deg); }
+.ajuda-interativa details[open] + .ajuda-balao { display: block; }
+.ajuda-interativa:not(.ajuda-fechada):hover .ajuda-balao { display: block; }
+.ajuda-balao .ajuda-fechar { position: absolute; top: 5px; right: 6px; display: grid; width: 25px; height: 25px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #24476b; font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.ajuda-balao .ajuda-fechar:hover, .ajuda-balao .ajuda-fechar:focus-visible { background: #e7eff7; color: #173653; }
+.form-publico .ajuda-balao .ajuda-fechar { justify-self: auto; padding: 0; border: 0; background: transparent; color: #24476b; }
+.form-publico .ajuda-balao .ajuda-fechar:hover, .form-publico .ajuda-balao .ajuda-fechar:focus-visible { background: #e7eff7; color: #173653; }
+.pagina-quem-somos { width: min(100%, 760px); }
+.pagina-quem-somos .quem-somos-sobretitulo { margin: 22px 0 0; color: #24476b; font-size: .75rem; font-weight: 750; letter-spacing: .12em; }
+.pagina-quem-somos .quem-somos-introducao { color: #26384a; font-size: 1.08rem; line-height: 1.75; }
+.quem-somos-bloco { margin-top: 20px; padding: 18px; border: 1px solid #d5e0eb; border-radius: 10px; background: #f8fafc; }
+.quem-somos-bloco h2 { margin: 0 0 8px; color: #173653; font-size: 1.2rem; }
+.quem-somos-bloco p, .quem-somos-agradecimento { margin: 0; color: #52677b; line-height: 1.7; }
+.quem-somos-tecnologias { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.quem-somos-tecnologias li { padding: 7px 11px; border: 1px solid #d5e0eb; border-radius: 999px; background: #fff; color: #24476b; font-size: .9rem; font-weight: 600; }
+.quem-somos-agradecimento { margin-top: 22px; }
+.quem-somos-contato { display: inline-flex; margin-top: 18px; padding: 11px 16px; border-radius: 8px; background: #24476b; color: #fff; font-weight: 700; text-decoration: none; }
+.quem-somos-contato:hover { background: #173653; }
+.quem-somos-contato:focus-visible { outline: 3px solid #5b8dbd; outline-offset: 3px; }

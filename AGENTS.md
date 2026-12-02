@@ -1,143 +1,239 @@
 # Guia de desenvolvimento do projeto-integrador
 
-## Criar as tabelas de usuários e anotações
+## Composer e autoload
 
-No phpMyAdmin, selecione o banco `biblia_catolica`, abra a aba **Importar** e
-importe `biblia_catolica/tabelas_usuarios_anotacoes.sql`. O script cria:
+- Execute `composer install` na raiz do projeto para instalar as dependências e
+  gerar `vendor/autoload.php`.
+- O autoload PSR-4 mapeia `ProjetoIntegrador\` para `src/`, conforme
+  `composer.json`. Mantenha nomes de namespace, classes e arquivos com a mesma
+  capitalização; por exemplo, `ProjetoIntegrador\Database\ConexaoBD` fica em
+  `src/Database/ConexaoBD.php`.
+- Depois de alterar o mapeamento de autoload, execute `composer dump-autoload`.
+- `vendor/` é gerado pelo Composer e não deve ser versionado.
 
-- `usuarios`: nome, senha, email e tipo. O email é único.
-- `tipo` aceita somente `usuario`, `editor` ou `admin`; novas contas recebem
-  `usuario` por padrão. O script não cria contas automaticamente.
-- `anotacoes`: anotação, indicador de favorito e vínculo com o usuário; cada
-  usuário pode ter várias anotações.
+## Configuração local
+
+- `Env` carrega variáveis do `.env` na raiz; variáveis já definidas no ambiente
+  têm precedência. Use `.env.example` como modelo.
+- Nunca versione `.env`, senhas ou tokens. Mantenha-os fora do Git.
+- Configure `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` para a instalação
+  MySQL local. O Docker Compose configura o host interno do banco para a aplicação.
+
+## Banco de dados
+
+No phpMyAdmin, selecione `biblia_catolica` e importe os arquivos de
+`database/dumps/` nesta ordem:
+
+1. `biblia_tabelas.sql.sql`
+2. `biblia_testamento_livros.sql.sql`
+3. `biblia_versiculos.sql.sql`
+4. `tabelas_usuarios_anotacoes.sql`
+
+O último script cria `usuarios`, `anotacoes` e `favoritos_biblicos`, além de
+ajustar `usuarios.tipo` para `usuario`, `editor` ou `admin`. Ele não cria contas.
+Os arquivos em `database/init/` são cópias usadas na inicialização do MySQL pelo
+Docker; os scripts dessa pasta devem permanecer versionados.
+
+Ao corrigir textos bíblicos, confira a tradução em uma fonte confiável e mantenha
+sincronizados o banco local, o dump em `database/dumps/` e o script correspondente
+em `database/init/`. Evite alterar variantes de tradução sem confirmação na fonte.
 
 Armazene em `usuarios.senha` somente o hash gerado por `password_hash()` do PHP,
-nunca a senha em texto puro. A aplicação também deve verificar o tipo do usuário
-no servidor antes de permitir ações administrativas ou de edição; o valor no
-banco, sozinho, não controla permissões.
+nunca a senha em texto puro. Permissões administrativas também são verificadas
+no servidor; não confie somente no valor do banco ou na interface.
 
-`CREATE TABLE IF NOT EXISTS` não altera tabelas que já existam. Se essas tabelas
-já foram criadas, a estrutura existente precisará de uma alteração específica
-para restringir `tipo` aos três perfis.
+## Cadastro e administração de usuários
 
-## Banco bíblico e configuração local
+- `public/cadastro.php` sempre cria contas com perfil `usuario`.
+- `public/login.php` define `$_SESSION['usuario']['id']` e `$_SESSION['usuario_id']`.
+  `public/logout.php` aceita somente POST com token CSRF.
+- As rotas administrativas exigem sessão autenticada e autorizam o usuário
+  conforme `usuarios.tipo = 'admin'` ou o identificador `ADMIN_USER_ID`.
+- O perfil `editor` existe no esquema do banco, mas não concede acesso
+  administrativo por si só.
+- O bootstrap administrativo fica em `src/Bootstrap/admin.php`, fora da raiz web.
 
-Por padrão, os dados bíblicos, usuários e anotações usam o banco
-`biblia_catolica`. Importe os arquivos nesta ordem: `biblia_tabelas.sql.sql`,
-`biblia_testamento_livros.sql.sql` e `biblia_versiculos.sql.sql`, todos da pasta
-`biblia_catolica/`. Os scripts não removem o banco inteiro; os dois últimos
-substituem os dados da tabela que carregam. Se `BIBLIA_DB_NAME` apontar para
-outro banco, importe os arquivos bíblicos nesse banco em vez de
-`biblia_catolica`.
+## Anotações
 
-A conexão padrão do PHP é `localhost` (porta MySQL padrão). Configure
-`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (padrão `biblia_catolica`) e
-`BIBLIA_DB_NAME` (padrão igual a `DB_NAME`, normalmente `biblia_catolica`) conforme o ambiente.
-O ambiente atual utiliza o Portal Bíblico em `http://localhost:890/` e o
-phpMyAdmin em `http://localhost:4000/`. As portas HTTP são específicas do
-servidor local e não devem ser fixadas no código PHP ou nos links relativos.
+- A página `public/admin/anotacoes.php` exige uma sessão autenticada com o
+  identificador positivo do usuário em `$_SESSION['usuario_id']`; o fluxo de
+  autenticação deve definir esse valor após o login.
+- `AnotacaoServico` limita listagem, edição, favoritos e exclusão ao dono da
+  anotação e usa consultas preparadas.
+- A página usa token CSRF nos formulários e `Validacoes::textoAnotacao()` para
+  exigir texto válido de até 65.535 bytes.
 
-O cadastro público cria somente contas do tipo `usuario`. O envio dos
-formulários de contato e colaboração usa `MAIL_TO` e `MAIL_FROM` e requer que o
-PHP esteja configurado para enviar e-mail; sem essas variáveis, o site informa
-que o envio não está disponível e oferece o endereço de contato.
+## Página inicial e imagens
 
-`login.php` autentica contas pelo hash de senha e abre a sessão usada pela área
-administrativa. O primeiro administrador precisa ser provisionado pelo
-responsável pelo banco; o cadastro público nunca concede esse perfil.
+- A página inicial fica em `public/index.php` e seus estilos ficam em `public/css/style.css`.
+- As imagens do site ficam em `public/images/`.
+- Configure a raiz web do servidor para o diretório `public/`.
+- Caminhos de imagens definidos no CSS são relativos a `public/css/style.css`, por
+  exemplo `../images/logo.png`.
+- Ao renomear ou mover uma imagem, atualize também o caminho correspondente na
+  página ou no CSS.
 
-## Organização das funcionalidades
+## Interface da página inicial
 
-- `src/Database/ConexaoBD.php` fornece `getConexao()` para o banco de aplicação
-  (`DB_NAME`, padrão `biblia_catolica`) e `getConexaoBiblia()` para o banco
-  bíblico (`BIBLIA_DB_NAME`, padrão igual a `DB_NAME`, com fallback para
-  `biblia_catolica`). As configurações de host e credenciais são compartilhadas.
-- `src/Services/UsuarioServico.php` concentra consultas e regras de usuários;
-  recebe uma conexão PDO no construtor. `Models/Usuario.php` representa os dados
-  públicos da conta, sem expor o hash da senha, e `Enum/TipoUsuario.php` define
-  os três perfis permitidos.
-- `src/Helpers/Seguranca.php` deve ser usado para iniciar sessões, validar CSRF,
-  escapar saída HTML e emitir mensagens temporárias. `Utils.php` reúne
-  utilitários sem estado; `Validacoes.php` centraliza validação de dados.
-- A autenticação pública está em `login.php`; `logout.php` aceita apenas POST
-  com token CSRF. O cadastro em `cadastro.php` sempre cria perfil `usuario`.
-- O painel `admin/usuarios.php` e os controladores
-  `admin/usuario-insere.php`, `admin/usuario-atualiza.php` e
-  `admin/usuario-exclui.php` incluem `admin/_bootstrap.php`. O bootstrap exige
-  sessão com `$_SESSION['usuario']['id']` e confirma o perfil atual no banco.
-  Controladores de alteração devem continuar aceitando somente POST e CSRF.
-- `src/Services/LeituraBiblicaServico.php` consulta `books`, `testament` e
-  `verses`; `leitura.php` apresenta livros, capítulos e versículos. Use consultas
-  preparadas para parâmetros de usuário e escape toda saída dinâmica.
-- `contato.php` e `colaborador.php` encaminham mensagens por
-  `src/Services/ContatoServico.php`. Configure `MAIL_TO` e `MAIL_FROM` e o
-  transporte de e-mail do PHP; as páginas precisam continuar oferecendo o
-  endereço `contato@portalbiblico.com` quando o envio não estiver configurado.
+- Mantenha o PHP da consulta e da conexão no início de `public/index.php`.
+- Renderize dados vindos do banco com `htmlspecialchars()` ou outra proteção
+  equivalente.
+- Coloque os estilos da interface em `public/css/style.css`; não misture CSS extenso
+  dentro de `public/index.php`.
+- Preserve os arquivos existentes em `public/images/` e use caminhos relativos
+  a partir da raiz web `public/`.
+- Utilize `alt` em todas as imagens informativas e preserve `aria-label` em
+  controles importantes de navegação e pesquisa.
+- Mantenha links para pular ao conteúdo principal, hierarquia de títulos,
+  rótulos de formulários e foco visível para navegação por teclado.
+- Garanta contraste legível para textos sobre imagens e fundos coloridos.
+- A leitura em voz alta usa `SpeechSynthesis` e só deve iniciar após ação do
+  usuário; mantenha controles de pausar, continuar e parar, além do status acessível.
+- Preserve o layout responsivo em larguras menores com media queries.
+- Valide a sintaxe PHP e confirme que a página e os recursos CSS e de imagem
+  respondem corretamente em servidor local.
 
-## Navegação e validação
+## Comandos locais
 
-Os links da página inicial devem apontar para rotas existentes; evite deixar
-`href="#"` ou formulários sem destino funcional. Os livros exibidos na home
-devem abrir `leitura.php?livro=<id>`; a pesquisa usa `q`, e o leitor usa
-`livro`, `capitulo`, `testamento` ou `aleatoria=1`.
+Execute na raiz do repositório. Copie `.env.example` para `.env` e preencha as
+configurações locais antes de iniciar recursos que dependem do banco.
 
-Não fixe portas HTTP no código ou na documentação da aplicação: elas pertencem
-ao servidor de desenvolvimento. No ambiente local podem existir servidores em
-650 e 4000 para o site e em 890 para o phpMyAdmin, mas isso não é configuração
-portável do projeto.
+```powershell
+composer install
+php -S 127.0.0.1:8000 -t public
+Get-ChildItem -Recurse -Path .\public -Filter *.php | ForEach-Object { php -l $_.FullName }
+git diff --check
+```
 
-Antes de importar SQL, confira o banco selecionado. Os dumps bíblicos não devem
-conter comandos que apaguem o banco inteiro; execute-os na ordem descrita neste
-guia e saiba que os arquivos de carga substituem os dados das tabelas
-correspondentes.
+## Comandos realizados em 24/11/2026
 
-Depois de alterar PHP, valide com `php -l` nos arquivos afetados e verifique o
-autoload PSR-4. Testes de rotas e consultas locais são úteis, mas não substituem
-testes funcionais com banco de desenvolvimento e formulários reais controlados.
+- `git fetch origin`
+- `git switch main`
+- `git pull --ff-only origin main` — `main` já estava sincronizada com `origin/main`.
+- `php -S 127.0.0.1:8005 -t public` — teste local das páginas e recursos com `public/`
+  como raiz web; o servidor de teste foi encerrado ao final.
+- `php -l` nos arquivos PHP da aplicação e `git diff --check`.
 
-## Integração e perfis confirmados no branch atual
+## Alterações e verificações em 26/11/2026
 
-- A interface principal combina o layout da branch bíblica com autenticação,
-  cadastro, logout, anotações e área administrativa da implementação anterior.
-- Links relativos devem continuar apontando para as rotas existentes do Portal
-  Bíblico. Não fixe `localhost:890` ou `localhost:4000` em código PHP, CSS,
-  JavaScript ou formulários.
-- `TipoUsuario` aceita `usuario`, `editor` e `admin`.
-- Contas públicas recebem somente `usuario`. Perfis privilegiados devem ser
-  provisados por administrador autorizado ou pelo responsável pelo banco.
-- `admin/_bootstrap.php` deve aceitar somente administradores e editores como
-  sessões para área administrativa, mas deve diferenciar permissões completas e
-  parciais.
-- A criação de contas editor/admin, a alteração de perfil e toda exclusão
-  permanente devem ser reservadas ao administrador no servidor, não somente na
-  interface.
-- Editores possuem acesso administrativo parcial e às anotações. Usuários comuns
-  possuem apenas acesso público e às próprias anotações; não podem excluir a
-  própria conta pela aplicação.
-- `login.php` deve conferir o perfil atual no banco ao iniciar sessão e
-  redirecionar conforme o nível permitido.
-- `admin/anotacoes.php` usa `$_SESSION['usuario']['id']` e filtra todas as
-  operações pelo ID do usuário autenticado.
-- As ações de alterar/excluir usuários continuam exigindo POST e CSRF.
+- Os dumps SQL foram movidos para `database/dumps/`; o esquema passou a incluir
+  `favoritos_biblicos`.
+- O formulário de contato usa Formspree via cURL. Configure
+  `FORMSPREE_FORM_ID`; se necessário, informe `CURL_CA_BUNDLE` com o caminho
+  local do bundle de certificados CA. Nunca desative a validação TLS.
+- A conexão MySQL, as tabelas necessárias, as páginas inicial/contato e o envio
+  Formspree foram verificados; o segredo do banco permanece somente no `.env`.
 
-## Camada WordPress separada
+## Alterações e verificações em 30/11/2026
 
-- Não copie diretamente os arquivos PHP do Portal para `wp-content/plugins` sem
-  revisar conexão e sessão.
-- A integração isolada está em `wordpress-plugin/portal-biblico/` e utiliza um
-  shortcode Bootstrap responsivo para incorporar o Portal Bíblico por iframe.
-- Essa integração não altera o projeto PHP original nem compartilha sessões e
-  bancos com o WordPress.
+- A busca da página inicial foi ajustada; dicas de ajuda foram adicionadas ao
+  cadastro e ao contato, incluindo interação por mouse e toque.
+- A leitura em voz alta prepara e enfileira o próximo capítulo antes do término
+  do atual, preservando o destaque do versículo e os controles existentes.
+- Corrigidos no banco local 86 registros com `etersrcnte`, além de `Eu llhes`
+  em João 10:28 e do acento em Gênesis 3:1. Gênesis 3:22 termina com
+  “eternamente”.
+- As correções foram replicadas em `database/dumps/biblia_versiculos.sql.sql` e
+  `database/init/03-biblia-versiculos.sql`. As passagens foram comparadas com a
+  Bíblia Ave Maria online.
+- O teste automatizado do Chrome verificou o enfileiramento da próxima fala e a
+  transição de capítulo; não substitui a confirmação auditiva em cada aparelho.
+- Comandos e verificações executados:
 
-## Configuração e auditoria
+```powershell
+php -S 127.0.0.1:8010 -t public
+php -l public\leitura.php
+git diff --check
+rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
+```
 
-- Não reutilize ou publique a senha de banco usada em ambiente local.
-- Prefira as variáveis `DB_HOST`, `DB_NAME`, `BIBLIA_DB_NAME`, `DB_USER` e
-  `DB_PASSWORD`. Os fallbacks locais podem existir apenas para compatibilidade
-  do servidor de desenvolvimento atual.
-- Inicie sessões por `Seguranca::iniciarSessao()`. Mantenha HTTP-only,
-  SameSite Lax, Secure em HTTPS e modo estrito habilitado.
-- Antes de importar SQL, selecione o banco correto no cliente usado. Não importe
-  dumps que recriem bancos inteiros ou executem `DROP DATABASE`.
-- Execute `php -l` nos arquivos alterados e `composer dump-autoload` após
-  modificar namespaces ou classes.
+- Atualizações no banco via PHP CLI/PDO:
+
+```sql
+UPDATE verses
+SET text = REPLACE(text, 'etersrcnte', 'eternamente')
+WHERE text LIKE '%etersrcnte%';
+
+UPDATE verses
+SET text = REPLACE(text, 'Eu llhes dou', 'Eu lhes dou')
+WHERE text LIKE '%Eu llhes dou%';
+```
+
+- O teste ao banco confirmou zero ocorrências restantes dos erros corrigidos;
+  o servidor local foi encerrado ao final.
+# Portal Bíblico
+
+Aplicação PHP integrada a MySQL para leitura bíblica, cadastro/login, anotações e área administrativa.
+
+## Requisitos
+
+- PHP 8.1 ou superior recomendado (compatibilidade mínima PHP 7.4)
+- Extensões PHP PDO, pdo_mysql e mbstring/intl conforme disponibilidade
+- Composer
+- MySQL 8
+- Servidor web Apache, Nginx ou servidor PHP embutido
+
+## Instalação
+
+```bash
+composer install
+composer dump-autoload
+```
+
+## Variáveis de ambiente
+
+Configure antes de iniciar o servidor:
+
+```text
+DB_HOST=localhost
+DB_NAME=biblia_catolica
+BIBLIA_DB_NAME=biblia_catolica
+DB_USER=usuario_do_banco
+DB_PASSWORD=senha_segura
+FORMSPREE_FORM_ID=seu_id_de_formulario
+CURL_CA_BUNDLE=
+```
+
+O formulário de contato envia pelo Formspree através do serviço PHP,
+preservando a validação e o token CSRF. Crie o formulário, confirme o endereço
+de destino e configure seu ID em `FORMSPREE_FORM_ID`. O PHP precisa da extensão
+`curl` e de acesso HTTPS ao Formspree. Se a validação do certificado falhar,
+configure `CURL_CA_BUNDLE` ou os caminhos `curl.cainfo` e `openssl.cafile` no
+`php.ini`; nunca desative a verificação de certificados.
+
+## Banco de dados
+
+Selecione o banco no phpMyAdmin ou cliente MySQL antes de importar os arquivos da pasta `database/dumps/` nesta ordem:
+
+1. `biblia_tabelas.sql.sql`
+2. `biblia_testamento_livros.sql.sql`
+3. `biblia_versiculos.sql.sql`
+4. `tabelas_usuarios_anotacoes.sql`
+
+Os dumps bíblicos não removem o banco inteiro. Confirme o banco selecionado antes da importação, pois os scripts de dados substituem os dados das suas respectivas tabelas.
+
+## Perfis
+
+- `usuario`: navegação pública e anotações próprias.
+- `editor`: perfil definido no banco; não recebe acesso administrativo somente
+  por esse valor.
+- `admin`: autorizado pelas rotas administrativas.
+
+O cadastro público cria somente usuários comuns. O acesso administrativo exige
+perfil `admin` ou correspondência com `ADMIN_USER_ID`, verificada no servidor.
+
+## Integração histórica da branch biblia_anderson
+
+- Ao mesclar `biblia_anderson` com `main`, preservamos a estrutura atual em
+  `public/`, `database/`, `src/` e Docker como base principal.
+- Não reaplique implementações antigas diretamente na raiz. A estrutura atual
+  substitui `index.php`, `login.php`, `cadastro.php` e páginas administrativas
+  da raiz pelos equivalentes em `public/` e `src/`.
+- Mantemos como adições compatíveis o catálogo de erros em
+  `public/admin/logs.php`, o link de diagnósticos no painel administrativo e
+  o diretório protegido `logs/`.
+- Perfis, sessões, CSRF e exclusões devem seguir as implementações da main;
+  qualquer complemento deve ser validado contra `src/Bootstrap/admin.php` e
+  `src/Services/UsuarioServico.php`.
+- O histórico das prompts 11 a 18 e as alterações anteriores devem permanecer
+  registrados em `prompts.md`, sem duplicar instruções técnicas da main.

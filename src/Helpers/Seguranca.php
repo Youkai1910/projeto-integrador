@@ -13,8 +13,6 @@ final class Seguranca
 
     public static function iniciarSessao(): void
     {
-        RegistradorErros::iniciar();
-
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
@@ -32,6 +30,23 @@ final class Seguranca
             'samesite' => 'Lax',
         ]);
         session_start();
+    }
+
+    public static function redirecionarSeRecuperacaoPendente(): void
+    {
+        if (($_SESSION['recuperacao_pendente'] ?? false) !== true) {
+            return;
+        }
+
+        $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $pagina = basename($script);
+        if (in_array($pagina, ['configurar-recuperacao.php', 'logout.php'], true)) {
+            return;
+        }
+
+        $prefixo = strpos($script, '/admin/') !== false ? '../' : '';
+        header('Location: ' . $prefixo . 'configurar-recuperacao.php', true, 303);
+        exit;
     }
 
     public static function obterTokenCsrf(): string

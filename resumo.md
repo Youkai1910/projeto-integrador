@@ -1,189 +1,130 @@
-# Resumo do projeto até agora
+# Resumo da branch `biblia_alexandre`
 
-## Arquivos e organização
+Atualizado em 30/11/2026.
 
-- Os arquivos de conexão e criação das tabelas estão na pasta `database/`.
-- O caminho de importação do script SQL foi atualizado no `README.md`.
+## Estrutura atual
 
-## Banco de dados
+- `public/` é a raiz web e contém as páginas públicas, recursos CSS/imagens e
+  rotas administrativas protegidas.
+- `src/` contém conexão, modelos, serviços, helpers e o bootstrap administrativo.
+- `vendor/`, `logs/`, `composer.json` e os arquivos SQL ficam fora da raiz web.
+- O servidor local deve ser iniciado com document root em `public/`.
 
-O arquivo `database/tabelas_usuarios_anotacoes.sql` seleciona o banco
-`biblia_catolica` e cria:
+## Funcionalidades
 
-- `usuarios`, com nome, senha (que deve guardar apenas o hash), email único e
-  perfil (`usuario`, `editor` ou `admin`). O perfil padrão é `usuario`.
-- `anotacoes`, com texto, favorito e vínculo obrigatório com um usuário. Um
-  usuário pode ter várias anotações; ao excluir o usuário, suas anotações também
-  são excluídas.
+- A página inicial consulta os livros da Bíblia e apresenta navegação e cards
+  responsivos.
+- Cadastro público, login, logout com CSRF e área administrativa com verificação
+  de perfil.
+- Anotações pessoais limitadas ao usuário autenticado.
+- Leitura bíblica pública por livro e capítulo, com leitura em voz alta opcional
+  via `SpeechSynthesis` do navegador. Há controles para ouvir, pausar, continuar
+  e parar; o áudio não inicia automaticamente. A leitura acompanha o versículo
+  atual e avança para o próximo capítulo ou livro quando termina.
+- Formulário público de contato enviado pelo Formspree, configurado pela
+  variável `FORMSPREE_FORM_ID` no `.env`.
+- `LogServico` direciona registros PHP para `logs/erros.log`.
 
-O script não cria contas automaticamente. Ele também não adiciona um vínculo
-entre uma anotação e um livro da Bíblia (`livro_id`).
+## Alterações realizadas em 24/11/2026
 
-## Conexão e página inicial
+- A branch `main` foi atualizada localmente; o pull não encontrou novos commits.
+- As páginas, estilos e imagens do site foram organizados em `public/`; os
+  caminhos do autoload foram atualizados. O bootstrap de administração foi
+  mantido fora da raiz web em `src/Bootstrap/admin.php`.
+- O overflow dos cards principais em telas estreitas foi corrigido limitando
+  sua largura ao contêiner.
+- A leitura bíblica passou a oferecer voz nativa do navegador, mediante ação
+  explícita do usuário.
+- Foram adicionados atalhos de teclado para o conteúdo, hierarquia de títulos
+  na página inicial, foco mais visível, contraste reforçado nos cards e
+  semântica de grupo nos controles de áudio.
+- Na página de leitura, o rótulo foi simplificado para “BÍBLIA” e o rodapé
+  passou a exibir “Portal Bíblico”.
 
-- `database/conexao.php` contém a classe final `ConexaoBD`, que cria e reutiliza
-  uma conexão PDO por meio de `getConexao()`.
-- `index.php` usa essa classe e lista os livros consultando a tabela `books`,
-  ordenada pela coluna `id`. O texto exibido é escapado com
-  `htmlspecialchars()`.
-- A senha do banco ainda tem um valor padrão no arquivo de conexão. Antes de
-  publicar o projeto, configure `DB_PASSWORD` no ambiente e retire esse padrão.
+## Alterações realizadas em 26/11/2026
 
-## Estado atual
+- Dumps SQL reorganizados em `database/`; scripts de inicialização do Docker
+  passaram a ser versionáveis, enquanto `.env` e credenciais seguem ignorados.
+- Conexão MySQL passou a carregar configurações do `.env`; a tabela
+  `favoritos_biblicos` foi criada no banco local.
+- Formulários de contato e colaboração migrados para Formspree. O CA do PHP foi
+  configurado para validar TLS; o envio foi testado com sucesso.
+- Removida a duplicação de erros fatais no log.
 
-A sintaxe PHP de `index.php` e `database/conexao.php` foi verificada. O script
-SQL foi preparado para importar pelo phpMyAdmin; a conexão real com o banco não
-foi testada nesta etapa.
+## Comandos executados e verificações
 
-Ainda não foram implementados cadastro/login, autorização dos perfis ou uma
-tela para criar e consultar anotações. A coluna `tipo` registra o perfil, mas a
-aplicação deverá verificar esse perfil no servidor antes de permitir ações
-administrativas ou de edição.
+Sincronização de `main`:
 
-## Atualização do branch `biblia_anderson` — 2026-11-19
+```powershell
+git fetch origin
+git switch main
+git pull --ff-only origin main
+```
 
-> Esta seção complementa o registro inicial acima e prevalece sobre as
-> observações antigas que dizem que a conexão está em `database/` ou que
-> cadastro e login ainda não existem.
+Servidor local e verificações:
 
-### Organização atual
+```powershell
+php -S 127.0.0.1:8005 -t public
+Get-ChildItem -Recurse -Path .\public -Filter *.php | ForEach-Object { php -l $_.FullName }
+git diff --check
+```
 
-- `index.php`: página inicial, pesquisa de livros e atalhos para leitura,
-  cadastro, login, contato e colaboração.
-- `src/Database/ConexaoBD.php`: conexões PDO; `getConexao()` usa `DB_NAME` (padrão
-  `biblia_catolica`) e `getConexaoBiblia()` usa `BIBLIA_DB_NAME`, com fallback
-  para `DB_NAME` e depois `biblia_catolica`.
-- `src/Services/UsuarioServico.php`: cadastro, autenticação por hash, busca e
-  operações administrativas de contas.
-- `src/Models/Usuario.php` e `src/Enum/TipoUsuario.php`: entidade de leitura e
-  perfis válidos (`usuario`, `editor` e `admin`).
-- `src/Helpers/Seguranca.php`, `Utils.php` e `Validacoes.php`: sessão/CSRF,
-  escaping e funções comuns de validação/normalização.
-- `src/Services/LeituraBiblicaServico.php`: consultas de livros, capítulos,
-  versículos e versículo aleatório.
-- `admin/_bootstrap.php` valida a sessão e o perfil no banco. `admin/usuarios.php`
-  lista e pesquisa; `admin/usuario-insere.php`, `usuario-atualiza.php` e
-  `usuario-exclui.php` executam as operações administrativas via POST e CSRF.
-- `css/style.css`, `css/admin-usuarios.css` e `css/leitura.css` contêm estilos
-  da página inicial, administração e leitura; `css/publico.css` atende os
-  formulários públicos.
+- Páginas públicas independentes do banco e recursos CSS/imagem responderam com
+  HTTP 200 no servidor local.
+- A página de leitura carregou um capítulo e apresentou os controles de áudio
+  sem iniciar a fala automaticamente.
+- O navegador confirmou o suporte à API de voz sem iniciar fala durante o teste.
+- O link para pular ao conteúdo recebeu foco por teclado e moveu o foco para o
+  elemento `<main>`.
+- A sintaxe PHP e `git diff --check` passaram.
 
-### Fluxos disponíveis
+## Atualizações realizadas em 30/11/2026
 
-- `cadastro.php` cria conta pública somente com perfil `usuario`; `login.php`
-  verifica `password_hash()` com `password_verify()`, regenera a sessão e
-  direciona administradores à área de gestão. `logout.php` encerra a sessão via
-  POST protegido por CSRF.
-- `contato.php` e `colaborador.php` aceitam mensagens com validação e token
-  CSRF. O envio depende de `MAIL_TO`, `MAIL_FROM` e do serviço de e-mail do PHP;
-  se indisponível, mostram o endereço de contato alternativo.
-- `leitura.php` permite pesquisar e abrir livros, escolher capítulos, ler seus
-  versículos, navegar entre capítulos/livros e abrir um versículo aleatório.
-  A página inicial também possui links clicáveis para os livros e atalhos de
-  leitura.
-- O banco local foi conferido: `biblia_catolica` contém `usuarios`, `anotacoes`,
-  `books`, `testament` e `verses`; a tabela `books` tem 73 livros e `verses`
-  tem 33.276 registros no ambiente verificado.
+- A busca da página inicial foi ajustada para validar o testamento e focar os
+  resultados da pesquisa.
+- Foram adicionadas dicas de ajuda acessíveis no cadastro e no contato, com
+  suporte a mouse e toque, fechamento pelo botão, clique externo e temporizador.
+- A leitura em voz alta passou a preparar e enfileirar o próximo capítulo antes
+  do término do atual, atualizando o conteúdo e a URL durante a transição.
+  Também mantém o destaque creme no versículo em leitura.
+- Corrigidos no banco local 86 textos com `etersrcnte` para `eternamente`,
+  além de `llhes` para `lhes` em João 10:28 e o acento em “disse à mulher” em
+  Gênesis 3:1. Gênesis 3:22 agora termina corretamente em “viva eternamente”.
+- As mesmas correções foram aplicadas aos arquivos de dados
+  `database/dumps/biblia_versiculos.sql.sql` e
+  `database/init/03-biblia-versiculos.sql`, para manter dumps e inicialização
+  do Docker alinhados.
+- As passagens foram conferidas com a [Bíblia Ave Maria online, Gênesis 3](https://www.bibliacatolica.com.br/biblia-ave-maria/genesis/3/)
+  e [São João 10](https://www.bibliacatolica.com.br/biblia-ave-maria/sao-joao/10/).
 
-### Notas de ambiente e limites
+## Comandos e verificações em 30/11/2026
 
-- Os dumps bíblicos estão em `biblia_catolica/`. A ordem recomendada é
-  `biblia_tabelas.sql.sql`, `biblia_testamento_livros.sql.sql` e
-  `biblia_versiculos.sql.sql`. Eles não devem apagar o banco inteiro; os dumps
-  de dados substituem o conteúdo da tabela que carregam.
-- O código não fixa as portas HTTP 650, 4000 ou 890. No ambiente verificado,
-  650 e 4000 serviram o Portal Diário e 890 serviu o phpMyAdmin.
-- A aplicação possui fallback local de credenciais na conexão. Para outros
-  ambientes, configure `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` e,
-  opcionalmente, `BIBLIA_DB_NAME`; evite publicar credenciais de desenvolvimento.
-- O projeto não cria automaticamente a primeira conta administradora. Ela deve
-  ser provisionada pelo responsável pelo banco; o cadastro público não concede
-  privilégios administrativos.
-- Os testes executados nesta etapa incluíram lint PHP, carregamento PSR-4,
-  consultas locais de leitura e requisições GET às páginas. Não foi enviado
-  formulário de cadastro, contato ou colaboração durante a validação.
+```powershell
+php -S 127.0.0.1:8010 -t public
+php -l public\leitura.php
+git diff --check
+rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
+```
 
-## Atualização posterior do branch — 2026-11-24
+- A atualização do banco foi executada por PHP CLI/PDO; o `à` de Gênesis 3:1
+  foi enviado como parâmetro UTF-8 (`hex2bin('C3A0')`).
+- No banco, foram substituídos 86 registros com `etersrcnte` e corrigido o
+  texto de João 10:28.
+- O servidor local foi encerrado após os testes.
+- O teste automatizado no Chrome confirmou que a próxima fala estava na fila
+  antes do término da atual e que a página avançou para o capítulo seguinte.
+  Esse teste verifica a fila e a atualização da página, não a qualidade acústica
+  no dispositivo do usuário.
+- A consulta ao banco confirmou zero ocorrências restantes de
+  `etersrcnte`, `Eu llhes dou` e `Ela disse a mulher`.
 
-> Esta seção registra as mudanças realizadas após a atualização anterior e
-> complementa os estados históricos sem reescrever o conteúdo que a precede.
+## Integração adicional da branch biblia_anderson
 
-### Integração entre as branches
-
-- Foi realizada uma cópia seletiva de conteúdos da branch
-  `biblia_alexandre` para `biblia_anderson`, mantendo os arquivos anteriores
-  relacionados a usuários, perfis, login, cadastro e administração.
-- A interface principal passou a combinar o layout da branch copiada com os
-  links e sessões da implementação anterior.
-- A home recebeu links reais para cadastro, login, contato, administração,
-  anotações e leitura bíblica. A navegação ficou integrada a sessão atual.
-- `ConexaoBD.php` passou a oferecer `getConexao()` para o banco da aplicação e
-  `getConexaoBiblia()` para o banco bíblico, com nomes configuráveis por
-  `DB_NAME` e `BIBLIA_DB_NAME`.
-- Foram reconciliados os helpers `Utils.php` e `Validacoes.php`, que hoje
-  oferecem escape HTML, tokenização, validação de perfil, pesquisa, ID,
-  texto de anotação e dados públicos de cadastro.
-
-### Identidade visual e páginas públicas
-
-- Login, cadastro, contato e colaboração passaram a usar o tema azul da página
-  inicial do Portal Bíblico.
-- Os nomes visíveis foram padronizados como **Portal Bíblico**.
-- O leitor recebeu o mesmo tema azul, com cabeçalho, cards, capítulos,
-  versículos, navegação e rodapé consistentes com o restante do portal.
-- Os menus de capítulos mobile foram testados, removidos e restaurados conforme
-  os comandos sequenciais; no estado final, a grade original de capítulos foi
-  preservada como solução desejada. O header da página de leitura possui menu
-  recolhível no mobile e navegação original no desktop.
-
-### Perfis e autorização
-
-- O enum mantém os perfis `usuario`, `editor` e `admin`.
-- O cadastro público cria somente contas `usuario`.
-- Usuários comuns podem navegar pelo portal e gerenciar suas próprias
-  anotações, mas não possuem acesso administrativo nem podem excluir a própria
-  conta permanentemente.
-- Editores possuem acesso administrativo parcial e acesso às anotações. Não
-  podem criar outras contas, alterar perfis ou realizar exclusões permanentes.
-- Administradores possuem acesso integral à área administrativa, contas,
-  perfis e exclusões permanentes.
-- Login, bootstrap administrativo e endpoints de criação, alteração e exclusão
-  foram ajustados para conferir o perfil no servidor em vez de confiar apenas
-  no conteúdo da sessão.
-- `admin/biblia.php` passou a ser protegido pelo bootstrap administrativo.
-
-### Integração Bootstrap e WordPress
-
-- Foi criada uma camada separada em `wordpress-plugin/portal-biblico/`, sem
-  alterar os arquivos do Portal Bíblico original.
-- O plugin oferece o shortcode
-  `[portal_biblico url="https://dominio/projeto-integrador/" altura="820px"]`
-  e carrega Bootstrap responsivo.
-- A integração foi criada como iframe separado, por isso não mescla sessão,
-  banco, PHP ou CSS do plugin com o Portal original.
-
-### Auditoria realizada
-
-- Foram revistos PHP, CSS, SQL, Composer, rotas, sessões, CSRF, banco,
-  anotações, escaping, autorização e estrutura responsiva.
-- A sessão recebeu configuração estrita de cookie: HTTP-only, SameSite Lax,
-  Secure em HTTPS e modo estrito do identificador de sessão.
-- O fallback de senha de banco foi restaurado aos padrões locais anteriores,
-  conforme a necessidade de funcionamento do ambiente atual, mantendo
-  `DB_HOST`, `DB_NAME`, `BIBLIA_DB_NAME`, `DB_USER` e `DB_PASSWORD` como
-  variáveis opcionais/sobreponíveis.
-- Os dumps de livros/testamentos foram ajustados para não depender de banco
-  fixo ou recriar o banco inteiro. O dump de versículos ainda precisa ser
-  revisado antes da importação, pois mantém comandos de criação/destruição em
-  seu cabeçalho legado.
-- A documentação foi ampliada com requisitos, configuração de banco, ordem dos
-  dumps e política de perfis.
-- Foram validados lint PHP, autoload Composer e diagnósticos do workspace.
-
-### Portas do ambiente atual
-
-- Portal Bíblico: `http://localhost:890/`.
-- phpMyAdmin: `http://localhost:4000/`.
-- O projeto PHP não fixa portas HTTP em código ou links relativos; as portas
-  são específicas do servidor local. O MySQL continua usando a conexão local
-  configurada separadamente das portas HTTP.
+- A branch atual manteve a estrutura moderna da `main`, incluindo `public/`,
+  `database/`, Docker e recuperação de senha.
+- Foram preservadas como adições compatíveis o catálogo de erros administrativo,
+  o link de diagnósticos e o diretório protegido `logs/`.
+- Implementações antigas da raiz não foram copiadas por cima da estrutura da
+  main; equivalentes existentes foram mantidos em `public/` e `src/`.
+- O histórico anterior da branch permanece documentado em `prompts.md`,
+  `AGENTS.md` e neste resumo, sem substituir os registros da main.

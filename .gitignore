@@ -1,1 +1,6 @@
 /vendor/
+
+# Configuracoes e credenciais locais
+*.log
+.env
+.secrets/

@@ -4,24 +4,22 @@ declare(strict_types=1);
 use ProjetoIntegrador\Helpers\Seguranca;
 use ProjetoIntegrador\Helpers\Utils;
 
-require_once __DIR__ . '/_bootstrap.php';
+require_once dirname(__DIR__, 2) . '/src/Bootstrap/admin.php';
 
-if (!$ehAdministrador) {
-    http_response_code(403);
-    exit('Somente administradores podem consultar o catálogo de erros.');
-}
+$arquivoLog = dirname(__DIR__, 2) . '/logs/erros.log';
+$linhas = is_file($arquivoLog)
+    ? file($arquivoLog, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
+    : [];
 
-$arquivoLog = dirname(__DIR__) . '/logs/erros.log';
-$linhas = is_file($arquivoLog) ? file($arquivoLog, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : [];
 $registros = [];
-
 foreach (array_reverse($linhas) as $linha) {
     $registro = json_decode($linha, true);
     if (is_array($registro)) {
         $registros[] = $registro;
+    } else {
+        $registros[] = ['timestamp' => '', 'severity' => 'warning', 'message' => trim($linha), 'file' => '', 'line' => 0, 'suggested_solution' => 'Revise o arquivo de log e a operação que iniciou o registro.'];
     }
 }
-
 $registros = array_slice($registros, 0, 200);
 ?>
 <!DOCTYPE html>
@@ -38,7 +36,7 @@ $registros = array_slice($registros, 0, 200);
     <header class="cabecalho-pagina">
         <div>
             <h1>Catálogo de erros e inconsistências</h1>
-            <p class="subtitulo">Últimos 200 registros técnicos e soluções sugeridas.</p>
+            <p class="subtitulo">Últimos 200 registros técnicos disponíveis.</p>
         </div>
         <a class="botao botao-secundario" href="usuarios.php">Voltar ao painel</a>
     </header>
@@ -67,13 +65,12 @@ $registros = array_slice($registros, 0, 200);
                     <?php foreach ($registros as $registro): ?>
                         <tr>
                             <td data-label="Data"><?= Utils::escaparHtml((string) ($registro['timestamp'] ?? '')) ?></td>
-                            <td data-label="Severidade"><span class="perfil <?= ($registro['severity'] ?? '') === 'critical' ? 'perfil-admin' : '' ?>"><?= Utils::escaparHtml(strtoupper((string) ($registro['severity'] ?? ''))) ?></span></td>
-                            <td data-label="Problema"><?= Utils::escaparHtml((string) ($registro['message'] ?? '')) ?></td>
+                            <td data-label="Severidade"><span class="perfil"><?= Utils::escaparHtml(strtoupper((string) ($registro['severity'] ?? 'warning'))) ?></span></td>
+                            <td data-label="Problema"><?= Utils::escaparHtml((string) ($registro['message'] ?? $registro['mensagem'] ?? '')) ?></td>
                             <td data-label="Origem">
-                                <?= Utils::escaparHtml((string) ($registro['file'] ?? 'desconhecido')) ?>:<?= (int) ($registro['line'] ?? 0) ?><br>
-                                <?= Utils::escaparHtml((string) ($registro['request_method'] ?? '')) ?> <?= Utils::escaparHtml((string) ($registro['request_uri'] ?? '')) ?>
+                                <?= Utils::escaparHtml((string) ($registro['file'] ?? $registro['arquivo'] ?? 'desconhecido')) ?><?= isset($registro['line']) ? ':' . (int) $registro['line'] : '' ?>
                             </td>
-                            <td data-label="Solução sugerida"><?= Utils::escaparHtml((string) ($registro['suggested_solution'] ?? '')) ?></td>
+                            <td data-label="Solução sugerida"><?= Utils::escaparHtml((string) ($registro['suggested_solution'] ?? $registro['solucao_sugerida'] ?? 'Revise o registro e repita a operação com dados válidos.')) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

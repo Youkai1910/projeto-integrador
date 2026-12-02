@@ -1,237 +1,131 @@
-<!--
-Prompt 1:
-analise todo o projeto-integrador profundamente. Aguarde comandos.
+# Prompt para o desenvolvimento da biblia
 
-Resposta 1:
-Análise estrutural concluída sem alterações no projeto.
+# 1. Arquivos
+crie para mim arquivos de php vazios que pertece as pasta models, services e admin baseado no banco de dados biblia_catolica
 
-Principais descobertas:
-- O projeto possui index.php, banco de dados SQL, documentação e configuração de conexão PDO.
-- index.php executa e lista os livros da Bíblia por meio da tabela books.
-- PHP e MySQL PDO estão disponíveis no ambiente.
-- Não há erros de sintaxe em index.php e database/conexao.php.
-- usuarios e anotacoes estão definidas no script SQL.
-- Cadastro, login, sessões, autorização e gerenciamento de anotações ainda não foram implementados.
-- biblia_catolica/ e src/ estão vazios.
-- Não há CSS, JavaScript, testes ou dependências gerenciadas.
-- README.md é mínimo e PROMPTS.md estava vazio.
-- A senha padrão do banco está definida no código e deve ser configurada por variáveis de ambiente antes da publicação.
--->
+# 2. Montando os arquivos php e seus codigos e conectalos
+entÃ£o vamos corrigir e produzir os arquivos php e os codigos usando as Validacoes Utils os use self escap e tente nÃ£o usar muito o PDO e nÃ£o mexer em arquivos de usuarios.php tudo relacionado a usuarios pois esta sendo feito por outra pessoa 
 
-<!--
-Prompt 2:
-analise tmb profundamente se há coneções entre o projeto-integrador e o banco de dados e o phpmyadmin. aguarde comandos.
+# 3. AnotaÃ§Ãµes
+crie para mim o codigo da anotacoes para todos anotacoes usando como base os codigos ja feitos ate agora e nÃ£o mexer nos usuarios ok
+# Prompt para utilizar no desenvolvimento do projeto da bÃ­blia
 
-Resposta 2:
-Análise das conexões concluída sem alterações no projeto.
+# 1. Adicionando imagens
+Eu quero que coloque as imagens no html respeitando os cÃ³digos do agents.md e o cÃ³digo jÃ¡ estÃ¡ no index, isto e sÃ³ um teste para eu ver como vai ficar.
 
-Conexões verificadas:
-- PHP 8.5 possui os módulos PDO e pdo_mysql.
-- O servidor MySQL está ativo na porta 3306.
-- database/conexao.php usa PDO para conectar em localhost com o banco biblia_catolica.
-- index.php mostrou corretamente os livros da tabela books em http://localhost:3000/.
-- phpMyAdmin está ativo em http://localhost:88/ e solicita autenticação.
-- phpMyAdmin se conecta ao MySQL independentemente do projeto PHP.
-- Não existe uma ligação direta entre phpMyAdmin e o código PHP; ambos acessam o mesmo servidor de banco.
+# 2. Hamburgue pelo bootstrap
+Utilizando o collapse do bootstrap para criar um menu hamburgue nos livros, para deixar o controle mais interativo ao usuÃ¡rio pelo celular e manter-lo responsivo.
 
-Fluxos confirmados:
-- index.php -> database/conexao.php -> PDO -> MySQL 3306 -> biblia_catolica -> books.
-- phpMyAdmin -> HTTP porta 88 -> MySQL 3306 -> biblia_catolica.
+# Registro de solicitaÃ§Ãµes e comandos â€” 24/11/2026
 
-Observações:
-- database/conexao.php usa root e uma senha padrão local.
-- O script SQL não cria usuários automaticamente.
-- A importação das tabelas usuarios e anotacoes depende da execução manual no phpMyAdmin.
--->
+## SolicitaÃ§Ãµes atendidas
 
-<!--
-Prompt 3 (branch biblia_anderson):
-“Na branch biblia_alexandre quero q tu copie tudo desta branch codigo pastas
-menos o prompt.md resumo.md agents.md, e substitua tudo dentro da branch
-biblia_anderson”
+- Copiar para `biblia_alexandre` as alteraÃ§Ãµes selecionadas de `biblia_anderson`,
+ sem substituir `AGENTS.md`, `prompts.md` e `resumo.md`.
+- Analisar a conexÃ£o `ConexaoBD`, atualizar o e-mail de contato e configurar
+ registro centralizado de erros.
+- Atualizar localmente a branch `main`.
+- Organizar pÃ¡ginas e recursos pÃºblicos sob `public/`, mantendo cÃ³digo interno
+ fora da raiz web e testando a configuraÃ§Ã£o correta do servidor PHP.
+- Corrigir o alinhamento dos cards em telas de celular.
+- Adicionar leitura em voz alta opcional usando a voz nativa do navegador.
+- Aplicar melhorias de acessibilidade sem remover as alteraÃ§Ãµes existentes.
+- Ajustar os textos da pÃ¡gina de leitura para â€œBÃBLIAâ€ e â€œPortal BÃ­blicoâ€.
+- Atualizar a documentaÃ§Ã£o com o trabalho e os comandos executados.
 
-Registro: as diferenças da origem foram aplicadas na árvore de trabalho da
-branch de destino, preservando a documentação indicada. O nome existente era
-prompts.md, em minúsculas.
+## Comandos de terminal executados
 
-Prompt 4:
-“realise os codigos dapasta composer e do arquivo autoload.php”
+```powershell
+git fetch origin
+git switch main
+git pull --ff-only origin main
+php -S 127.0.0.1:8005 -t public
+Get-ChildItem -Recurse -Path .\public -Filter *.php | ForEach-Object { php -l $_.FullName }
+git diff --check
+```
 
-Registro: autoload gerado com Composer a partir do mapeamento PSR-4 do
-composer.json e validado com php -l e teste de carregamento de classe.
+O pull confirmou que `main` jÃ¡ estava sincronizada com `origin/main`. O servidor
+PHP foi usado para validar as pÃ¡ginas com `public/` como raiz web e encerrado
+apÃ³s os testes. A cÃ³pia seletiva de arquivos foi feita com
+`git restore --source=biblia_anderson`, preservando os trÃªs documentos listados
+acima.
 
-Prompt 5:
-“analize o prompts.md para fins de norteio [...] e embasado no index.php,
-ConexaoBD.php e autoload.php programe o arquivo/página usuários.php. Atente-se
-aos padrões das classes, os nomes de métodos, propriedades, variáveis, arquivos,
-namespaces, etc.”
+## VerificaÃ§Ãµes realizadas
 
-Registro: primeira implementação da página administrativa de usuários.
+- Sintaxe dos arquivos PHP validada com `php -l`.
+- `git diff --check` sem erros.
+- PÃ¡ginas e recursos locais verificados por HTTP.
+- NavegaÃ§Ã£o por teclado, link para o conteÃºdo principal e suporte Ã  API de voz
+ conferidos no navegador; a fala nÃ£o foi iniciada automaticamente.
 
-Prompt 6:
-“usuários.php ficou muito extenso [...] desmembre usuarios.php [...] distribua
-entre usuario-insere.php, usuario-atualiza.php, usuario-exclui.php, Usuário.php,
-TipoUsuario.php e UsuarioServico.php [...]”
+# Registro de solicitaÃ§Ãµes e comandos â€” 26/11/2026
 
-Registro: responsabilidades separadas entre apresentação, endpoints, modelo,
-perfis, serviço e helper de segurança.
+## SolicitaÃ§Ãµes atendidas
 
-Prompt 7:
-“analise se há alguma conexao com o localhost:650, localhost:4000, localhost:890
-e o site Portal Diário. Analise tmb se há conexões entre usuarios.php,
-usuario-insere.php, usuario-atualiza.php, usuario-exclui.php, Usuário.php,
-TipoUsuario.php, UsuarioServico.php e a área de cadastro, contato e o link rápido
-Seja um Colaborador. Se hover arrume e/ou atualize senão faça/programe.”
+- Reorganizar os scripts SQL e alinhar o esquema do banco Ã s tabelas usadas
+ pela aplicaÃ§Ã£o.
+- Configurar os formulÃ¡rios de contato e colaboraÃ§Ã£o com Formspree e corrigir
+ a validaÃ§Ã£o do certificado TLS no PHP.
+- Corrigir a configuraÃ§Ã£o local do banco e criar a tabela
+ `favoritos_biblicos` ausente.
+- Atualizar `resumo.md` com as alteraÃ§Ãµes do dia.
 
-Registro: portas e rotas verificadas; integrações de cadastro, login, contato,
-colaboração e administração implementadas; conexões de bancos e navegação da
-home alinhadas.
+## Comandos executados
 
-Prompt 8:
-“programe Utils.php e Validacoes.php”
+```powershell
+composer install
+composer update --no-interaction
+Get-ChildItem -Recurse -Path .\public -Filter *.php | ForEach-Object { php -l $_.FullName }
+php -l .\src\Services\ContatoServico.php
+php -l .\src\Helpers\LogServico.php
+php -S 127.0.0.1:8005 -t public
+git diff --check
+```
 
-Registro: helpers implementados e ligados ao serviço de usuários e ao helper de
-segurança.
+O PHP conectou ao banco `biblia_catolica`, as pÃ¡ginas inicial e de contato
+responderam com HTTP 200, e o envio pelo Formspree foi confirmado. Credenciais
+locais ficaram em `.env`, ignorado pelo Git, e nÃ£o foram registradas aqui.
 
-Prompt 9:
-“A pesquisa de livros esta funcionando mas ainda na é possível clicar, abrir e
-realizar a leitura dos tais. programe para que isso seja solucionado.”
+# Registro de solicitaÃ§Ãµes e comandos â€” 30/11/2026
 
-Registro: links de livros e cards adicionados; leitor de livros, capítulos,
-versículos e leitura aleatória implementado e validado no servidor local.
+## SolicitaÃ§Ãµes atendidas
 
-Prompt 10:
-“Atualize sem alterar mas sim adicionando o resumo.md de acordo com as alterações
-feitas neste branch, verifique e atualize sem alterar mas sim adicionando o
-AGENTS.md de acordo com as alterações au longo do branch atual e guarde os
-prompts aqui realizados no PROMPTS.md.”
+- Corrigir a pesquisa da pÃ¡gina inicial e manter o foco na Ã¡rea de busca.
+- Adicionar dicas de ajuda acessÃ­veis para cadastro e contato, funcionando com
+ mouse e toque e oferecendo fechamento manual, clique externo e temporizador.
+- Fazer a leitura em voz alta avanÃ§ar automaticamente e enfileirar o prÃ³ximo
+ capÃ­tulo antes do fim da fala atual, reduzindo cortes na transiÃ§Ã£o do Chrome.
+- Corrigir erros de digitaÃ§Ã£o encontrados nos textos bÃ­blicos. A BÃ­blia Ave Maria
+ online foi usada para conferir GÃªnesis 3 e SÃ£o JoÃ£o 10.
+- Corrigir 86 ocorrÃªncias de `etersrcnte` para `eternamente`, â€œEu llhesâ€ para
+ â€œEu lhesâ€ em JoÃ£o 10:28 e â€œdisse a mulherâ€ para â€œdisse Ã  mulherâ€ em GÃªnesis
+ 3:1. As alteraÃ§Ãµes foram aplicadas ao banco local e aos arquivos SQL de dump
+ e inicializaÃ§Ã£o.
 
-Registro: documentação atualizada somente por acréscimo. O arquivo do workspace
-chama-se prompts.md (minúsculo); Windows trata PROMPTS.md e prompts.md como o
-mesmo caminho.
--->
+## Comandos executados e verificaÃ§Ãµes
 
-<!--
-Respostas do assistente aos prompts 3–10
+```powershell
+php -S 127.0.0.1:8010 -t public
+php -l public\leitura.php
+git diff --check
+rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
+```
 
-Resposta 3 (Prompt 3):
-Copiei para a árvore de trabalho da branch biblia_anderson as diferenças da
-origin/biblia_alexandre, preservando AGENTS.md, resumo.md e prompts.md. As
-alterações ficaram sem commit.
+AtualizaÃ§Ãµes de texto executadas via PHP CLI/PDO, com a conexÃ£o local do `.env`:
 
-Resposta 4 (Prompt 4):
-Executei composer dump-autoload. O autoload foi gerado pelo Composer a partir do
-mapeamento PSR-4; validei a sintaxe e o carregamento de
-ProjetoIntegrador\Database\ConexaoBD.
+```sql
+UPDATE verses
+SET text = REPLACE(text, 'etersrcnte', 'eternamente')
+WHERE text LIKE '%etersrcnte%';
 
-Resposta 5 (Prompt 5):
-Implementei admin/usuarios.php como página administrativa integrada ao
-ConexaoBD/autoload. A página listava e pesquisava contas e permitia alterar
-perfis e excluir usuários, com verificação de administrador, CSRF, consultas
-preparadas e proteção contra remover a própria conta ou o último administrador.
-Registrei que o acesso dependia de sessão administrativa existente.
+UPDATE verses
+SET text = REPLACE(text, 'Eu llhes dou', 'Eu lhes dou')
+WHERE text LIKE '%Eu llhes dou%';
+```
 
-Resposta 6 (Prompt 6):
-Separei a apresentação dos endpoints de inserção, atualização e exclusão;
-concentrei as regras em UsuarioServico, representei a conta em Usuario, defini
-os perfis em TipoUsuario e extraí rotinas comuns de segurança. Também validei a
-sintaxe PHP e o autoload PSR-4.
-
-Resposta 7 (Prompt 7):
-Verifiquei que as portas 650 e 4000 serviam o Portal Diário e a porta 890 servia
-o phpMyAdmin. Corrigi as ligações de cadastro, login, contato e colaboração,
-adicionei autenticação e logout, alinhei as conexões e os dumps SQL ao banco
-biblia_catolica e documentei a configuração. Validei as páginas e rotas; o
-envio de e-mail depende de MAIL_TO, MAIL_FROM e da configuração do PHP. A conta
-administradora inicial continua exigindo provisionamento pelo responsável pelo
-banco.
-
-Resposta 8 (Prompt 8):
-Implementei Utils.php para escaping, normalização e limite de texto, tokens,
-URLs locais e datas; implementei Validacoes.php para nome, e-mail, senha, URL,
-mensagem e ID. Integrei os validadores ao serviço de usuários e reutilizei os
-utilitários em Seguranca. A sintaxe e testes básicos passaram.
-
-Resposta 9 (Prompt 9):
-Transformei livros e atalhos da home em links e implementei leitura.php com
-seleção de livro, capítulos, versículos, navegação e versículo aleatório. Criei
-LeituraBiblicaServico para as consultas e estilos próprios para o leitor. Testei
-Gênesis 1 (31 versículos), a pesquisa de Mateus e a navegação entre capítulos.
-
-Resposta 10 (Prompt 10):
-Acrescentei ao resumo.md o estado atual do branch, ao AGENTS.md as orientações
-de arquitetura e segurança e ao prompts.md o histórico dos pedidos. Preservei o
-texto pré-existente e validei o diff.
--->
-
-<!--
-Prompt 11:
-"copie tudo da branch biblia_alexandre..., mantenha tudo da biblia_anderson"
-
-Resposta 11:
-Realizei uma cópia seletiva da branch biblia_alexandre para biblia_anderson,
-preservando os arquivos de usuários, login, cadastro e documentação existentes.
-Mantive a interface nova da branch copiada, incluindo os novos modelos e serviços
-de Bíblia e anotações, e atualizei o autoload.
-
-Prompt 12:
-"mantenha o q foi copiado mas conecta com minhas alterações anteriores"
-
-Resposta 12:
-Integrei a interface da branch copiada às sessões, login, cadastro, logout,
-administração e anotações da implementação anterior. Corrigi incompatibilidades
-de helpers, conexão bíblica e navegação real da home.
-
-Prompt 13:
-"padronize cadastro/login e o restante do portal, responsividade mobile/desktop"
-
-Resposta 13:
-Padronizei o tema azul do Portal Bíblico em login, cadastro, contato,
-colaboração, leitura e administração. O nome visual passou a ser Portal Bíblico.
-Implementei, testei e posteriormente revertimos ou ajustamos menus móveis da
-leitura conforme os comandos sequenciais.
-
-Prompt 14:
-"faça o projeto responsivo e compatível com Bootstrap e WordPress sem alterar o
-Portal existente"
-
-Resposta 14:
-Criei uma camada separada em wordpress-plugin/portal-biblico/. O plugin usa
-shortcode, Bootstrap 5 e iframe. Ele não altera nem compartilha arquivos,
-sessões ou banco com o Portal PHP original.
-
-Prompt 15:
-"defina usuários administradores, editores e usuários comuns"
-
-Resposta 15:
-Mantive os três perfis no enum e no banco. Admin recebeu acesso integral;
-editor recebeu acesso administrativo parcial e anotações sem exclusão
-permanente; usuário comum recebeu apenas acesso público e às próprias
-anotações. Login e bootstrap passaram a verificar perfil no servidor.
-
-Prompt 16:
-"analise profundamente todo o projeto e corrija problemas"
-
-Resposta 16:
-Auditei PHP, SQL, CSS, sessões, CSRF, autorização, banco e rotas. Removi
-fallback de credencial exposto, endureci cookies/sessão, tratei dumps bíblicos,
-validei todas as rotas PHP e atualizei o README. O dump de versículos deve
-continuar sujeito a revisão antes de importação porque mantém conteúdo legado.
-
-Prompt 17:
-"as portas locais são localhost:890 e localhost:4000"
-
-Resposta 17:
-Confirmei que http://localhost:890/ serve o Portal Bíblico e
-http://localhost:4000/ serve o phpMyAdmin. Nenhuma porta HTTP foi fixada no
-código PHP ou nos links relativos; AGENTS.md recebeu o registro do ambiente.
-
-Prompt 18:
-"Atualize sem alterar mas sim adicionando o resumo.md, AGENTS.md e este PROMPTS.md"
-
-Resposta 18:
-Acrescentei ao resumo.md o histórico da mesclagem, interface, perfis,
-integração WordPress, auditoria e novas portas. Acrescentei ao AGENTS.md as
-regras confirmadas do branch atual. Acrescentei esta seção ao PROMPTS.md sem
-alterar o registro histórico anterior.
--->
+- O acento de GÃªnesis 3:1 foi enviado por parÃ¢metro PDO usando `hex2bin('C3A0')`
+ para preservar UTF-8. A consulta final ao banco confirmou que os erros
+ corrigidos nÃ£o permanecem.
+- O teste automatizado no Chrome verificou o enfileiramento e o avanÃ§o para o
+ capÃ­tulo seguinte. A qualidade do Ã¡udio real ainda depende de teste no aparelho.
+- O servidor local foi encerrado ao concluir os testes.
