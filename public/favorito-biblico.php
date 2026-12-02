@@ -89,7 +89,7 @@ try {
         : 'Favorito bíblico removido.';
 
     if ($origem === 'anotacoes') {
-        $destino = 'admin/anotacoes.php';
+        $destino = 'admin/anotacoes.php?ver=favoritos#favoritos-biblicos';
     } elseif ($origem === 'inicio') {
         $destino = 'index.php?' . http_build_query([
             'livro' => $livroId,

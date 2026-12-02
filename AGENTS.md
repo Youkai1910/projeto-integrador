@@ -222,18 +222,78 @@ Os dumps bíblicos não removem o banco inteiro. Confirme o banco selecionado an
 O cadastro público cria somente usuários comuns. O acesso administrativo exige
 perfil `admin` ou correspondência com `ADMIN_USER_ID`, verificada no servidor.
 
-## Integração histórica da branch biblia_anderson
+## Orientações e verificações em 01/12/2026
 
-- Ao mesclar `biblia_anderson` com `main`, preservamos a estrutura atual em
-  `public/`, `database/`, `src/` e Docker como base principal.
-- Não reaplique implementações antigas diretamente na raiz. A estrutura atual
-  substitui `index.php`, `login.php`, `cadastro.php` e páginas administrativas
-  da raiz pelos equivalentes em `public/` e `src/`.
-- Mantemos como adições compatíveis o catálogo de erros em
-  `public/admin/logs.php`, o link de diagnósticos no painel administrativo e
-  o diretório protegido `logs/`.
-- Perfis, sessões, CSRF e exclusões devem seguir as implementações da main;
-  qualquer complemento deve ser validado contra `src/Bootstrap/admin.php` e
-  `src/Services/UsuarioServico.php`.
-- O histórico das prompts 11 a 18 e as alterações anteriores devem permanecer
-  registrados em `prompts.md`, sem duplicar instruções técnicas da main.
+- Cadastro e login normalizam e-mails com `strtolower(trim($email))` no
+  `UsuarioServico`; mantenha a mesma normalização nos dois fluxos.
+- O cadastro depende também da tabela `recuperacao_conta`. Se a conexão MySQL
+  funcionar mas o cadastro falhar, confira se a tabela existe e se o esquema
+  aplicado está atualizado. Os scripts SQL do projeto definem essa tabela.
+- Na leitura em voz alta, cada versículo inicia a narração a partir daquele
+  ponto. Preserve o botão para ouvir o capítulo inteiro, o destaque do versículo,
+  os controles e a sequência automática dos capítulos.
+- A rota `public/admin/anotacoes.php?ver=favoritos` exibe somente favoritos
+  bíblicos. A página normal de anotações mantém o link para essa lista e os
+  controles dos favoritos das anotações pessoais.
+- Em 01/12/2026, `php -l` passou para `src/Services/UsuarioServico.php`,
+  `public/leitura.php`, `public/admin/anotacoes.php`, `public/conta.php`,
+  `public/index.php` e `public/favorito-biblico.php`; `git diff --check` também
+  passou.
+- `leitura.php?livro=1&capitulo=1` respondeu com HTTP 200 no servidor
+  `php -S 127.0.0.1:8011 -t public`. Testes no navegador validaram a leitura a
+  partir de um versículo e a transição automática de capítulo. Testes de
+  renderização confirmaram a separação da página de favoritos.
+- O fluxo de cadastro e recuperação foi validado em uma transação revertida;
+  nenhum dado de teste permaneceu no banco.
+
+## Arquivo histórico — versões anteriores da branch biblia_anderson
+
+> O conteúdo desta seção pertence às versões históricas da branch
+> `biblia_anderson` e é mantido como registro de curadoria. Em caso de
+> divergência, prevalecem as regras e estruturas atuais da `main` e as seções
+> anteriores deste arquivo.
+
+### Versões anteriores a 01/12/2026
+
+- Houve uma implementação da interface em PHP na raiz do projeto. Seus nomes
+  atuais equivalentes são `public/index.php`, `public/login.php`,
+  `public/cadastro.php`, `public/contato.php`, `public/leitura.php` e páginas
+  administrativas em `public/admin/`.
+- Os estilos anteriores eram definidos em `css/style.css`, `css/publico.css`,
+  `css/leitura.css` e `css/admin-usuarios.css`. Na versão atual, estão em
+  `public/css/`.
+- A conexão anterior tinha fallback para credenciais locais no
+  `ConexaoBD.php` da raiz. Essa versão não deve ser reaplicada: use `Env` e
+  variáveis do `.env` conforme a implementação atual.
+- O perfil `editor` foi definido em versões anteriores da branch, mas a main
+  atual não concede acesso administrativo pelo simples valor do perfil.
+  Qualquer apoio a edição deve ser explicitamente autorizado pelas regras
+  vigentes em `src/Bootstrap/admin.php` e `UsuarioServico`.
+- Versões anteriores apresentaram catálogos de erros em `admin/logs.php` e
+  `RegistradorErros.php`. A implementação atual usa `LogServico` e `logs/`,
+  portanto o registrador antigo não deve substituir o sistema atual sem revisão.
+- O plugin WordPress foi criado como integração separada por iframe/shortcode.
+  Ele continua sendo uma adição opcional e não deve compartilhar a sessão ou
+  o banco diretamente com o Portal Bíblico atual.
+
+### E-mail e identidade visual históricos
+
+- A branch anterior passou por `Portal Diário` e depois foi padronizada como
+  `Portal Bíblico`. A aplicação atual usa `Portal Bíblico`.
+- O endereço antigo `contato@portaldiario.com` não representa a identidade
+  atual e deve ser considerado somente histórico. O endereço operacional atual
+  deve seguir a configuração vigente e o Formspree definido no `.env`.
+
+### Responsividade histórica
+
+- Versões anteriores experimentaram menu hamburger e controle recolhível dos
+  números de capítulos na página de leitura. Essas versões foram testadas e
+  substituídas ou ajustadas antes da integração atual.
+- Não reaplique CSS ou JavaScript da raiz antiga sobre `public/css/leitura.css`
+  sem revisar seletores, IDs e scripts já existentes na main.
+
+### Snapshot de curadoria
+
+O snapshot anterior conhecido está preservado pela referência Git
+`archive/biblia_anderson-20261201-pre-main` no commit `2fb7408`. Esse snapshot
+serve para consulta histórica e não substitui a implementação atual da main.

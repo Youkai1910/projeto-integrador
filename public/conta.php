@@ -119,6 +119,7 @@ $nomeUsuario = is_array($usuarioSessao) && is_string($usuarioSessao['nome'] ?? n
             </p>
         <?php endif; ?>
 
+        <p class="nota"><a href="admin/anotacoes.php?ver=favoritos#favoritos-biblicos">Ver favoritos bíblicos</a></p>
         <p class="nota"><a href="admin/anotacoes.php">Voltar às anotações</a></p>
     </main>
 </body>

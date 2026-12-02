@@ -1,6 +1,6 @@
 # Resumo da branch `biblia_alexandre`
 
-Atualizado em 30/11/2026.
+Atualizado em 01/12/2026.
 
 ## Estrutura atual
 
@@ -118,13 +118,89 @@ rg -n -i 'etersrcnte|Eu llhes dou|Ela disse a mulher' database
 - A consulta ao banco confirmou zero ocorrências restantes de
   `etersrcnte`, `Eu llhes dou` e `Ela disse a mulher`.
 
-## Integração adicional da branch biblia_anderson
+## Atualizações realizadas em 01/12/2026
 
-- A branch atual manteve a estrutura moderna da `main`, incluindo `public/`,
-  `database/`, Docker e recuperação de senha.
-- Foram preservadas como adições compatíveis o catálogo de erros administrativo,
-  o link de diagnósticos e o diretório protegido `logs/`.
-- Implementações antigas da raiz não foram copiadas por cima da estrutura da
-  main; equivalentes existentes foram mantidos em `public/` e `src/`.
-- O histórico anterior da branch permanece documentado em `prompts.md`,
-  `AGENTS.md` e neste resumo, sem substituir os registros da main.
+- Cadastro e login passaram a remover espaços nas extremidades e normalizar o
+  e-mail para minúsculas antes de validar, salvar ou autenticar.
+- A conexão ao banco local funcionava, mas faltava a tabela
+  `recuperacao_conta`, necessária ao cadastro. A tabela foi criada no banco
+  configurado sem apagar dados; os scripts SQL do projeto já contêm seu esquema.
+- Na leitura bíblica, clicar em um versículo inicia a narração a partir dele e
+  continua pelos versículos restantes e capítulos. O botão “Ouvir capítulo”,
+  o destaque e os controles de áudio existentes foram preservados.
+- Foi adicionado acesso direto a “Favoritos bíblicos”. A tela dedicada exibe
+  apenas capítulos e versículos salvos; a página de anotações mantém o link e
+  os favoritos das próprias anotações.
+
+## Comandos e verificações em 01/12/2026
+
+```powershell
+php -S 127.0.0.1:8011 -t public
+php -l src\Services\UsuarioServico.php
+php -l public\leitura.php
+php -l public\admin\anotacoes.php
+php -l public\conta.php
+php -l public\index.php
+php -l public\favorito-biblico.php
+git diff --check
+```
+
+- A página de leitura respondeu com HTTP 200. Testes no navegador confirmaram
+  o início da leitura no versículo clicado, o início pelo primeiro versículo
+  usando “Ouvir capítulo” e o avanço automático de capítulo.
+- Testes de renderização confirmaram que a tela de anotações não lista
+  favoritos bíblicos e que a visualização dedicada não exibe o formulário nem
+  a lista de anotações.
+- O fluxo de cadastro e recuperação foi testado em uma transação revertida;
+  os dados de teste não permaneceram no banco. O servidor foi encerrado ao fim.
+
+## Arquivo histórico — versões anteriores da branch biblia_anderson
+
+> Esta seção é uma adição curatorial. Ela registra versões anteriores e não
+> substitui a estrutura nem as verificações da `main` atual.
+
+### Origem e evolução
+
+- A branch começou com a análise estrutural do projeto, dumps bíblicos e a
+  implementação inicial da página de livros.
+- Depois recebeu cadastro, login, logout, autorização administrativa, usuários,
+  perfis e páginas públicas separadas.
+- Foram implementados os links clicáveis dos livros, o leitor por capítulos e
+  versículos, o versículo aleatório e estilos próprios.
+- Versões posteriores separaram `Usuario`, `TipoUsuario`, `UsuarioServico`,
+  `Utils`, `Validacoes`, `Seguranca` e os controladores administrativos.
+- Também receberam catálogo de logs, ajustes de tema, responsividade, leitura
+  em voz alta, suporte Bootstrap, perfil editor e plugin WordPress separado.
+
+### Estruturas incompatíveis preservadas como histórico
+
+- Implementação de interface na raiz, em `index.php`, `cadastro.php`,
+  `login.php`, `contato.php`, `leitura.php` e páginas `admin/` não deve ser
+  mesclada diretamente sobre a estrutura atual de `public/` e `src/`.
+- CSS da versão antiga em `css/` não substitui `public/css/`.
+- Imagens antigas em `images/` não substituem `public/images/`.
+- Dumps antigos em `biblia_catolica/` não substituem `database/dumps/` e
+  `database/init/` da main atual.
+- `ConexaoBD.php` com fallback de senha e banco bíblico separado pertence a
+  uma versão anterior; use `Env` e o `.env` conforme a implementação atual.
+- O catálogo detalhado em `admin/logs.php` e `RegistradorErros.php` foi uma
+  adição anterior. Ele não substitui `LogServico` sem adaptação e revisão.
+- Menus hamburger experimentais e o menu recolhível de capítulos pertencem a
+  versões anteriores da interface; reaplique apenas após testar compatibilidade
+  com os seletores e scripts atuais.
+
+### Adições consideradas compatíveis
+
+- Histórico dos prompts e decisões da branch.
+- Documentação de nome, identidade visual e e-mail antigos como registro.
+- Catálogo de erros adaptado à nova estrutura em `public/admin/logs.php`,
+  desde que permaneça protegido pelo bootstrap administrativo atual.
+- Correções bíblicas já replicadas em dumps e scripts atuais.
+- Ajustes de acessibilidade, foco, contraste e navegação por teclado podem
+  permanecer como referências ou serem reavaliados na implementação atual.
+
+### Snapshot de curadoria
+
+O snapshot conhecido da branch anterior está preservado pela referência
+`archive/biblia_anderson-20261201-pre-main` no commit `2fb7408`. Essa referência
+não substitui a `main` nem deve ser reaplicada integralmente sem revisão.
